@@ -75,6 +75,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .tile.g,.tile.y,.tile.r{color:var(--on-state);border-color:transparent;animation:flip .4s both}
 .tile.g{background:var(--g)} .tile.y{background:var(--y)} .tile.r{background:var(--r)}
 @keyframes flip{0%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.dnav{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.9rem;font-weight:700}
+.dnav span{flex:1;text-align:center;font-variant-numeric:tabular-nums}
+.dnav .tb{padding:5px 10px;font-size:.84rem}
+.dnav .tb:disabled{opacity:.35;cursor:default}
 .gamebar{display:flex;justify-content:center;align-items:center;flex:1 1 auto;min-height:3.2em}
 @media (max-height:700px){.gamebar{min-height:0}.timer{font-size:clamp(1.7rem,5.2vh,2.4rem)}.status{min-height:1.8em}}
 .timer{font-family:var(--f-tile);font-weight:700;font-size:clamp(2.1rem,10vw,2.9rem);line-height:1;font-variant-numeric:tabular-nums;color:var(--muted);display:inline-flex;align-items:center;gap:12px;letter-spacing:.02em}
@@ -386,6 +390,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
   <section class="picker" id="picker" hidden></section>
   <section class="battle" id="battle" hidden></section>
   <div class="from" id="from" hidden><div class="fromname" id="fromName"></div><div class="frommsg" id="fromMsg"></div></div>
+  <div class="dnav" id="dnav" hidden>
+    <button type="button" class="tb" id="dPrev">‹ 前一天</button>
+    <span id="dLabel"></span>
+    <button type="button" class="tb" id="dNext">後一天 ›</button>
+  </div>
   <div class="board" id="board" aria-label="猜題區"></div>
   <div class="status" id="status" role="status" aria-live="polite">填滿 9 格後送出</div>
   <div class="gamebar" id="gamebar" hidden><span class="timer" id="timer" aria-label="計時">0:00</span></div>
@@ -393,7 +402,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
   <div class="result" id="result" hidden>
     <div class="countdown" id="countdown" hidden></div>
     <div class="inrow">
-      <button class="tb primary" id="btnShare" type="button">複製成績</button>
+      <button class="tb primary" id="btnNext" type="button" hidden>下一題 →</button>
+      <button class="tb" id="btnShare" type="button">複製成績</button>
       <button class="tb" id="btnStats2" type="button">看統計</button>
     </div>
     <div class="inrow" id="resultLB" hidden></div>
@@ -788,6 +798,12 @@ function applyLayout() {
   $("battle").hidden = panelOpen || view !== "battle";
   const bSet = !panelOpen && view === "battle" && (bState() || {}).phase === "set";
   $("board").hidden = !game; $("status").hidden = !game; $("gamebar").hidden = !game; paintTimer();
+  $("dnav").hidden = !(game && isDaily);
+  if (game && isDaily) {
+    const t = todayNo(), d = dailyDate(pNo);
+    $("dLabel").textContent = `Daily #${pNo} · ${+d.slice(5, 7)}/${+d.slice(8)}${pNo === t ? "（今天）" : ""}`;
+    $("dPrev").disabled = pNo <= 1; $("dNext").disabled = pNo >= t;
+  }
   $("result").hidden = !game || !done;
   $("from").hidden = !game || (!curFrom[0] && !curFrom[1]);
   $("keys").hidden = !(game || panelId === "maker" || bSet);
@@ -1066,9 +1082,25 @@ function showResult(on) {
   const cd = on && isDaily && pNo === todayNo();
   $("countdown").hidden = !cd;
   if (cd) { tickCountdown(); cdTimer = setInterval(tickCountdown, 1000); }
+  const nx = on ? nextPuzzle() : 0;
+  $("btnNext").hidden = !nx; $("btnNext").dataset.n = nx || "";
+  $("btnNext").textContent = isDaily ? `下一題（${dailyDate(nx || 1).slice(5).replace("-", "/")}）→` : `下一題（#${nx}）→`;
   applyLayout();
   paintResultLB();
 }
+/* the next puzzle to play after this one: the next unfinished number in the same set (wrapping around),
+   or for Daily the most recent unfinished day; 0 when there is none (friend puzzles and battles have no next) */
+function nextPuzzle() {
+  if (custom || isBattle) return 0;
+  const fin = (m, n) => { const st = puzzleState(m, n); return st === "win" || st === "lose"; };
+  if (isDaily) return 0; // Daily uses the 前一天 / 後一天 arrows above the board
+  const tk = track(), N = POOLS[diff].length;
+  for (let i = 1; i < N; i++) { const n = ((pNo - 1 + i) % N) + 1; if (!fin(tk, n)) return n; }
+  return 0;
+}
+$("dPrev").onclick = () => { if (pNo > 1) openPuzzle("daily", pNo - 1); };
+$("dNext").onclick = () => { if (pNo < todayNo()) openPuzzle("daily", pNo + 1); };
+$("btnNext").onclick = () => { const n = +$("btnNext").dataset.n; if (n) openPuzzle(isDaily ? "daily" : track(), n); };
 
 /* ---------- leaderboard (Firebase: Google sign-in + Firestore). Only on the real website; the Claude preview can't load Firebase. ---------- */
 const LB_ON = (() => { try { return /github\.io$/i.test(location.hostname) || /^#lbtest$/.test(location.hash); } catch (e) { return false; } })();
