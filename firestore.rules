@@ -45,6 +45,15 @@ service cloud.firestore {
         && request.resource.data.st is number && request.resource.data.am is number && request.resource.data.am >= 0;
     }
 
+    // users/{uid}/private/google: the player's Google name, readable only by that player (and the site owner in the console)
+    match /users/{uid}/private/{doc} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid && doc == 'google'
+        && request.resource.data.keys().hasOnly(['name', 'at'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.at == request.time;
+    }
+
     // rooms/{code}: a battle between two signed-in players
     match /rooms/{code} {
       function room() { return get(/databases/$(database)/documents/rooms/$(code)).data; }
