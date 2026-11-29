@@ -1281,7 +1281,7 @@ function renderAcct() {
   const el = $("acct"); el.innerHTML = "";
   if (!fb) { el.textContent = lbFail ? "排行榜暫時連不上，請檢查網路後重新整理。" : "排行榜載入中…"; return; }
   if (!me) {
-    const p = document.createElement("p"); p.className = "note"; p.textContent = "不用登入也能看排行榜。用 Google 登入後，你玩過的紀錄會存在帳號裡，換手機、換瀏覽器登入同一個帳號都看得到，成績也會上排行榜。網站管理者看得到你的 Google 信箱和名稱，只用來辨識帳號，不會給其他玩家看。";
+    const p = document.createElement("p"); p.className = "note"; p.textContent = "不用登入也能看排行榜。用 Google 登入後，你玩過的紀錄會存在帳號裡，換手機、換瀏覽器登入同一個帳號都看得到，成績也會上排行榜。";
     if (IN_APP) { el.append(p, inAppBox()); return; }
     const b = document.createElement("button"); b.type = "button"; b.className = "tb primary"; b.textContent = "用 Google 登入"; b.onclick = signIn;
     const h = document.createElement("p"); h.className = "note small"; h.textContent = "在 LINE、IG、FB 裡打開的話，要先改用瀏覽器（Safari 或 Chrome）開啟才能登入。";
@@ -1761,7 +1761,7 @@ function renderLobby() {
   if (!LB_ON) { acct.innerHTML = `<p class="note">對戰要連線，只能在網站版（leezhi1019.github.io/ninequal）玩。</p>`; lobby.hidden = true; return; }
   if (!fb) { acct.innerHTML = `<p class="note">${lbFail ? "連不上伺服器，請檢查網路後重新整理。" : "載入中…"}</p>`; lobby.hidden = true; return; }
   if (!me) {
-    const p = document.createElement("p"); p.className = "note"; p.textContent = "對戰要先用 Google 登入，雙方都要登入。網站管理者看得到你的 Google 信箱和名稱，只用來辨識帳號，不會給其他玩家看。";
+    const p = document.createElement("p"); p.className = "note"; p.textContent = "對戰要先用 Google 登入，雙方都要登入。";
     if (IN_APP) acct.append(p, inAppBox());
     else { const b = document.createElement("button"); b.type = "button"; b.className = "tb primary"; b.textContent = "用 Google 登入"; b.onclick = signIn; acct.append(p, b); }
     lobby.hidden = false; $("bCreate").disabled = true; return;
