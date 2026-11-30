@@ -163,6 +163,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .jump{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;color:var(--muted)}
 .jump input{width:5.5em;font-family:var(--f-tile);font-size:.95rem;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .pnav{display:flex;align-items:center;justify-content:center;gap:14px;font-family:var(--f-tile);font-weight:600}
+.pbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pbar .pnav{margin-left:auto}
 .pnav .tb{padding:4px 14px;font-size:1.1rem}
 .pnav .tb:disabled{opacity:.35;cursor:default}
 .pgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
@@ -928,10 +930,10 @@ function renderPicker() {
     <div class="phead"><h2>${MODE_NAME[mode]} · ${DIFF_NAME[diff]}</h2><span>${finished} / ${N} 題完成</span></div>
     <div class="rtabs dtabs" role="tablist" aria-label="難度">${Object.keys(DIFF_NAME).map(d => `<button type="button" class="rtab${d === diff ? " on" : ""}" data-diff="${d}">${DIFF_NAME[d]}</button>`).join("")}</div>
     <p class="note ptip">${{ free: "Free：沒有限制，任何 9 格都能送出。", locked: "Locked：每一排都要符合前面所有的提示，綠色會自動填好。", strict: "Strict：要符合前面所有的提示，綠色會自動填好，而且必須是成立的等式才能送出。" }[mode]}</p>
-    <div class="pactions">
+    <div class="pbar">
       ${next ? `<button type="button" class="tb primary" data-n="${next}">${states[next] === "half" ? "繼續" : "開始"} 第 ${next} 題</button>` : `<span class="note">全部做完了！</span>`}
+      <div class="pnav"><button type="button" class="tb" data-pg="-1" ${pg === 0 ? "disabled" : ""} aria-label="上一頁">‹</button><span>${from}–${to}</span><button type="button" class="tb" data-pg="1" ${pg === pages - 1 ? "disabled" : ""} aria-label="下一頁">›</button></div>
     </div>
-    <div class="pnav"><button type="button" class="tb" data-pg="-1" ${pg === 0 ? "disabled" : ""} aria-label="上一頁">‹</button><span>${from}–${to}</span><button type="button" class="tb" data-pg="1" ${pg === pages - 1 ? "disabled" : ""} aria-label="下一頁">›</button></div>
     <div class="pgrid">${cells}</div>
     <div class="plegend"><span><i class="sw half"></i>玩到一半</span><span><i class="sw win"></i>猜中（數字是次數）</span><span><i class="sw lose"></i>沒猜到</span><span>灰色的題目要先完成前面才會開放</span></div>`;
 }
