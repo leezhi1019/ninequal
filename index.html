@@ -174,6 +174,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .pk.win{background:var(--g);color:var(--on-state);border-color:transparent}
 .pk.lose{background:var(--r);color:var(--on-state);border-color:transparent}
 .pk.next{outline:2px solid var(--accent);outline-offset:1px}
+.pk.locked{opacity:.3;cursor:not-allowed;border-style:dashed}
 .pk.off{opacity:.3;cursor:default;border-style:dashed}
 .wd{text-align:center;font-size:.75rem;color:var(--muted);font-weight:700}
 .plegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:var(--muted)}
@@ -345,6 +346,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
           <li><b>Daily</b>：每天一題，所有人同一題，只要求必須是成立的等式，不用照綠色和黃色。台灣時間換日，可以從日曆補玩以前的天數。</li>
         </ul></li>
       <li>Free、Locked、Strict 裡面再分 <b>Easy、Medium、Hard</b> 三種難度，每種 1000 題。三種規則用的是<b>同一批題目，但順序不一樣</b>，所以 Free · Easy #1 不一定是 Locked · Easy #1，答案不能直接照抄。</li>
+      <li>Free、Locked、Strict 要<b>照順序玩</b>：完成前一題（猜中或 6 次用完）才會開放下一題。玩過的題目隨時可以從題目上方的「上一題」回去看。</li>
       <li>順序對每個人都一樣：所有人的 Locked · Hard #37 都是同一題，可以跟朋友比。每題的進度都會存在這台裝置，玩到一半離開，回來會接著玩。</li>
       <li>朋友出的題目，規則（Free / Locked / Strict）由出題的人決定。</li>
       <li><b>對戰</b>：按「對戰」建立房間（三戰兩勝、五戰三勝或七戰四勝，並選規則），把 6 碼代碼或連結給朋友加入。每回合兩人各出一題給對方，再各自猜對方的題目：次數少的贏，次數一樣比時間；兩人都沒猜到或完全一樣，這回合不算、繼續加賽。雙方都要用 Google 登入。</li>
@@ -801,7 +803,7 @@ function startGame(m, n, ans, key) {
   if (!done && startT) segT = Date.now(); // reopening a started puzzle: the clock runs as soon as the board is shown
   resetRow(!done && p && Array.isArray(p.c) && p.c.length === COLS ? p.c : null);
   showResult(done);
-  if (!done && hintMode() && guesses.length) rowStatus();
+  if (!done && guesses.length) rowStatus();
   setView("game");
   render();
   syncModes();
@@ -869,7 +871,7 @@ function submit(replay = false) {
   if (replay) { cur = Array(COLS).fill(""); pos = 0; return; }
   resetRow(null);
   if (!done) rowStatus();
-  if (done) { actMs = playMs(); segT = 0; fin = { t: Date.now(), w: win ? 1 : 0 }; showResult(true); }
+  if (done) { actMs = playMs(); segT = 0; fin = { t: Date.now(), w: win ? 1 : 0 }; saveProgress(); showResult(true); } // save first so the next puzzle unlocks right away
   render(row);
   if (done && isBattle) postBattleResult();
   else if (done) onFinishLB(); else cloudSave(pKey);
@@ -883,11 +885,17 @@ function applyLayout() {
   $("battle").hidden = panelOpen || view !== "battle";
   const bSet = !panelOpen && view === "battle" && (bState() || {}).phase === "set";
   $("board").hidden = !game; $("status").hidden = !game; $("gamebar").hidden = !game; paintTimer();
-  $("dnav").hidden = !(game && isDaily);
+  $("dnav").hidden = !(game && !custom && !isBattle);
   if (game && isDaily) {
     const t = todayNo(), d = dailyDate(pNo);
     $("dLabel").textContent = `Daily #${pNo} · ${+d.slice(5, 7)}/${+d.slice(8)}${pNo === t ? "（今天）" : ""}`;
+    $("dPrev").textContent = "‹ 前一天"; $("dNext").textContent = "後一天 ›";
     $("dPrev").disabled = pNo <= 1; $("dNext").disabled = pNo >= t;
+  } else if (game && !custom && !isBattle) {
+    $("dLabel").textContent = `${MODE_NAME[mode]} · ${DIFF_NAME[diff]} #${pNo}`;
+    $("dPrev").textContent = "‹ 上一題"; $("dNext").textContent = "下一題 ›";
+    $("dPrev").disabled = pNo <= 1; $("dNext").disabled = !canOpen(track(), pNo + 1);
+    $("dNext").title = $("dNext").disabled ? "要先完成這一題" : "";
   }
   $("result").hidden = !game || !done;
   $("from").hidden = !game || (!curFrom[0] && !curFrom[1]);
@@ -912,7 +920,9 @@ function renderPicker() {
   for (let n = from; n <= to; n++) {
     const st = states[n];
     const sub = st === "win" ? `<i>${(store.get(`p:${tk}:${n}`, {}).g || []).length}</i>` : st === "lose" ? "<i>X</i>" : "";
-    cells += `<button type="button" class="pk ${st || ""}${n === next ? " next" : ""}" data-n="${n}" aria-label="第 ${n} 題">${n}${sub}</button>`;
+    const locked = !st && n > next;
+    cells += locked ? `<span class="pk locked" aria-label="第 ${n} 題（還沒開放）">${n}</span>`
+      : `<button type="button" class="pk ${st || ""}${n === next ? " next" : ""}" data-n="${n}" aria-label="第 ${n} 題">${n}${sub}</button>`;
   }
   $("picker").innerHTML = `
     <div class="phead"><h2>${MODE_NAME[mode]} · ${DIFF_NAME[diff]}</h2><span>${finished} / ${N} 題完成</span></div>
@@ -922,12 +932,14 @@ function renderPicker() {
       ${next ? `<button type="button" class="tb primary" data-n="${next}">${states[next] === "half" ? "繼續" : "開始"} 第 ${next} 題</button>` : `<span class="note">全部做完了！</span>`}
       <span class="jump"><label for="jumpIn">跳到第</label><input id="jumpIn" type="number" inputmode="numeric" min="1" max="${N}" placeholder="${next || 1}"><span>題</span><button type="button" class="tb" id="jumpGo">開始</button></span>
     </div>
+    <p class="note err" id="pjumpNote" hidden></p>
     <div class="pnav"><button type="button" class="tb" data-pg="-1" ${pg === 0 ? "disabled" : ""} aria-label="上一頁">‹</button><span>${from}–${to}</span><button type="button" class="tb" data-pg="1" ${pg === pages - 1 ? "disabled" : ""} aria-label="下一頁">›</button></div>
     <div class="pgrid">${cells}</div>
-    <div class="plegend"><span><i class="sw half"></i>玩到一半</span><span><i class="sw win"></i>猜中（數字是次數）</span><span><i class="sw lose"></i>沒猜到</span></div>`;
+    <div class="plegend"><span><i class="sw half"></i>玩到一半</span><span><i class="sw win"></i>猜中（數字是次數）</span><span><i class="sw lose"></i>沒猜到</span><span>灰色的題目要先完成前面才會開放</span></div>`;
   $("jumpGo").onclick = () => {
     const n = parseInt($("jumpIn").value, 10);
-    if (n >= 1 && n <= N) openPuzzle(tk, n); else { $("jumpIn").focus(); $("jumpIn").select(); }
+    if (n >= 1 && n <= N && canOpen(tk, n)) openPuzzle(tk, n);
+    else { $("jumpIn").focus(); $("jumpIn").select(); if (n >= 1 && n <= N) { const t = $("pjumpNote"); t.textContent = `要先完成前面的題目，目前最多到第 ${next} 題。`; t.hidden = false; } }
   };
   $("jumpIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("jumpGo").click(); } });
 }
@@ -956,6 +968,7 @@ function renderCalendar() {
     <div class="plegend"><span><i class="sw half"></i>玩到一半</span><span><i class="sw win"></i>猜中（數字是次數）</span><span><i class="sw lose"></i>沒猜到</span><span>灰色的日子沒有題目或還沒到</span></div>`;
 }
 function openPuzzle(m, n) {
+  if (m !== "daily" && !canOpen(m, n)) return;
   const ans = puzzleAnswer(m, n);
   if (ans) startGame(m, n, ans, `p:${m}:${n}`);
 }
@@ -1175,16 +1188,26 @@ function showResult(on) {
 }
 /* the next puzzle to play after this one: the next unfinished number in the same set (wrapping around),
    or for Daily the most recent unfinished day; 0 when there is none (friend puzzles and battles have no next) */
+/* Free / Locked / Strict go in order: a puzzle opens once every earlier one is finished (solved or out of tries);
+   finished or already-started puzzles can always be opened again */
+function frontier(tk) {
+  const N = POOLS[tk.split(":")[1]].length;
+  for (let n = 1; n <= N; n++) { const st = puzzleState(tk, n); if (st !== "win" && st !== "lose") return n; }
+  return N + 1;
+}
+const canOpen = (tk, n) => n >= 1 && n <= POOLS[tk.split(":")[1]].length && (n <= frontier(tk) || !!puzzleState(tk, n));
 function nextPuzzle() {
   if (custom || isBattle) return 0;
   const fin = (m, n) => { const st = puzzleState(m, n); return st === "win" || st === "lose"; };
   if (isDaily) return 0; // Daily uses the 前一天 / 後一天 arrows above the board
-  const tk = track(), N = POOLS[diff].length;
-  for (let i = 1; i < N; i++) { const n = ((pNo - 1 + i) % N) + 1; if (!fin(tk, n)) return n; }
-  return 0;
+  const tk = track(), f = frontier(tk);
+  return f <= POOLS[diff].length && f !== pNo ? f : 0; // the next puzzle in order
 }
-$("dPrev").onclick = () => { if (pNo > 1) openPuzzle("daily", pNo - 1); };
-$("dNext").onclick = () => { if (pNo < todayNo()) openPuzzle("daily", pNo + 1); };
+$("dPrev").onclick = () => { if (pNo > 1) openPuzzle(isDaily ? "daily" : track(), pNo - 1); };
+$("dNext").onclick = () => {
+  if (isDaily) { if (pNo < todayNo()) openPuzzle("daily", pNo + 1); }
+  else if (canOpen(track(), pNo + 1)) openPuzzle(track(), pNo + 1);
+};
 $("btnNext").onclick = () => { const n = +$("btnNext").dataset.n; if (n) openPuzzle(isDaily ? "daily" : track(), n); };
 
 /* ---------- leaderboard (Firebase: Google sign-in + Firestore). Only on the real website; the Claude preview can't load Firebase. ---------- */
