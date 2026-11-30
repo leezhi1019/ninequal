@@ -1521,7 +1521,6 @@ const BOARDS = [
   { id: "month", group: "題目", name: "本月積分", desc: "這個月拿到的「積分＋猜得少加分」，每月 1 號歸零。同分比誰先完成。",
     stat: u => ({ v: u.mo === monthKey(Date.now()) ? u.p2m || 0 : 0 }), need: s => s.v > 0, keys: s => [-s.v], val: s => `${s.v} 分` },
   countBoard("solved", "總答對題數", RULES, DIFFS, "Free、Locked、Strict 全部難度加起來"),
-  countBoard("hardonly", "只算 Hard", RULES, ["hard"], "三種規則的 Hard 加起來"),
   ...DIFFS.map(d => countBoard(`d_${d}`, `${DIFF_NAME[d]} 題數`, RULES, [d], `三種規則的 ${DIFF_NAME[d]} 加起來`)),
   ...RULES.map(r => countBoard(`r_${r}`, `${MODE_NAME[r]} 題數`, [r], DIFFS, `${MODE_NAME[r]} 三種難度加起來`)),
   ...RULES.flatMap(r => DIFFS.map(d => countBoard(`t_${r}_${d}`, `${MODE_NAME[r]} · ${DIFF_NAME[d]} 題數`, [r], [d], `只算 ${MODE_NAME[r]} · ${DIFF_NAME[d]} `))),
@@ -1563,7 +1562,7 @@ const CATS = [
   { id: "perf", name: "表現", ids: ["avg", "rate", "speed", "nstreak"] },
 ];
 const SHORT = { daily: "每天排名", dstreak: "連勝", dpts: "總分", davg: "平均次數", pts: "積分", pts2: "積分＋猜得少加分", week: "本週積分", month: "本月積分",
-  solved: "總答對", hardonly: "只算 Hard", avg: "平均猜幾次", rate: "勝率", speed: "平均速度", nstreak: "連勝" };
+  solved: "總答對", avg: "平均猜幾次", rate: "勝率", speed: "平均速度", nstreak: "連勝" };
 const catOf = id => (CATS.find(c => c.ids && c.ids.includes(id)) || CATS[2]).id;
 function chip(id, label) { return `<button type="button" class="rchip${id === lbBoard ? " on" : ""}" data-board="${id}" aria-pressed="${id === lbBoard}">${label}</button>`; }
 function buildBoardSelect() {
@@ -1571,7 +1570,7 @@ function buildBoardSelect() {
   $("rcats").innerHTML = CATS.map(c => `<button type="button" class="rtab${c.id === cat ? " on" : ""}" data-cat="${c.id}">${c.name}</button>`).join("");
   let h = "";
   if (cat === "count") {
-    h += `<div class="crow">${chip("solved", "總答對")}${chip("hardonly", "只算 Hard")}</div>`;
+    h += `<div class="crow">${chip("solved", "總答對")}</div>`;
     h += `<div class="crow"><span class="clab">依難度</span>${DIFFS.map(d => chip(`d_${d}`, DIFF_NAME[d])).join("")}</div>`;
     h += `<div class="crow"><span class="clab">依規則</span>${RULES.map(r => chip(`r_${r}`, MODE_NAME[r])).join("")}</div>`;
     h += `<div class="clab">規則 × 難度</div><div class="cgrid">`
