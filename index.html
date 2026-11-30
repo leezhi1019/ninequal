@@ -956,8 +956,10 @@ function renderCalendar() {
   const tSt = puzzleState("daily", tNo);
   $("picker").innerHTML = `
     <div class="phead"><h2>Daily</h2><span>${open ? `還有 ${open} 天沒完成` : "每一天都完成了！"}</span></div>
-    <div class="pactions"><button type="button" class="tb primary" data-n="${tNo}">${tSt === "win" || tSt === "lose" ? "看今天的結果" : tSt === "half" ? "繼續今天的題目" : "玩今天的題目"}（#${tNo}）</button></div>
-    <div class="pnav"><button type="button" class="tb" data-mo="-1" ${calMonth <= minM ? "disabled" : ""} aria-label="上個月">‹</button><span>${y} 年 ${m} 月</span><button type="button" class="tb" data-mo="1" ${calMonth >= maxM ? "disabled" : ""} aria-label="下個月">›</button></div>
+    <div class="pbar">
+      <button type="button" class="tb primary" data-n="${tNo}">${tSt === "win" || tSt === "lose" ? "看今天的結果" : tSt === "half" ? "繼續今天" : "玩今天"}（#${tNo}）</button>
+      <div class="pnav"><button type="button" class="tb" data-mo="-1" ${calMonth <= minM ? "disabled" : ""} aria-label="上個月">‹</button><span>${y}/${m}</span><button type="button" class="tb" data-mo="1" ${calMonth >= maxM ? "disabled" : ""} aria-label="下個月">›</button></div>
+    </div>
     <div class="pgrid cal">${cells}</div>
     <div class="plegend"><span><i class="sw half"></i>玩到一半</span><span><i class="sw win"></i>猜中（數字是次數）</span><span><i class="sw lose"></i>沒猜到</span><span>灰色的日子沒有題目或還沒到</span></div>`;
 }
