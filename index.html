@@ -1570,11 +1570,11 @@ function buildBoardSelect() {
   $("rcats").innerHTML = CATS.map(c => `<button type="button" class="rtab${c.id === cat ? " on" : ""}" data-cat="${c.id}">${c.name}</button>`).join("");
   let h = "";
   if (cat === "count") {
-    h += `<div class="crow">${chip("solved", "總答對")}</div>`;
-    h += `<div class="crow"><span class="clab">依難度</span>${DIFFS.map(d => chip(`d_${d}`, DIFF_NAME[d])).join("")}</div>`;
-    h += `<div class="crow"><span class="clab">依規則</span>${RULES.map(r => chip(`r_${r}`, MODE_NAME[r])).join("")}</div>`;
-    h += `<div class="clab">規則 × 難度</div><div class="cgrid">`
-      + RULES.map(r => `<span class="clab">${MODE_NAME[r]}</span>` + DIFFS.map(d => chip(`t_${r}_${d}`, DIFF_NAME[d])).join("")).join("") + "</div>";
+    // two filters; together they pick one of the count boards (全部 + 全部 = every puzzle)
+    const [fd, fr] = countSel();
+    const fchip = (kind, v, label) => { const on = (kind === "d" ? fd : fr) === v; return `<button type="button" class="rchip${on ? " on" : ""}" data-f${kind}="${v}" aria-pressed="${on}">${label}</button>`; };
+    h += `<div class="crow"><span class="clab">難度</span>${fchip("d", "", "全部")}${DIFFS.map(d => fchip("d", d, DIFF_NAME[d])).join("")}</div>`;
+    h += `<div class="crow"><span class="clab">規則</span>${fchip("r", "", "全部")}${RULES.map(r => fchip("r", r, MODE_NAME[r])).join("")}</div>`;
   } else {
     h += `<div class="crow">${CATS.find(c => c.id === cat).ids.map(id => chip(id, SHORT[id])).join("")}</div>`;
   }
@@ -1585,7 +1585,22 @@ $("rcats").addEventListener("click", e => {
   const c = CATS.find(x => x.id === b.dataset.cat);
   lbBoard = c.ids ? c.ids[0] : "solved"; store.set("lbBoard", lbBoard); buildBoardSelect(); renderRanks();
 });
+/* which difficulty / rule the current count board stands for */
+function countSel() {
+  let m;
+  if ((m = /^t_(\w+)_(\w+)$/.exec(lbBoard))) return [m[2], m[1]];
+  if ((m = /^d_(\w+)$/.exec(lbBoard))) return [m[1], ""];
+  if ((m = /^r_(\w+)$/.exec(lbBoard))) return ["", m[1]];
+  return ["", ""];
+}
+const countBoardId = (d, r) => (d && r ? `t_${r}_${d}` : d ? `d_${d}` : r ? `r_${r}` : "solved");
 $("rchips").addEventListener("click", e => {
+  const f = e.target.closest("[data-fd],[data-fr]");
+  if (f) {
+    let [d, r] = countSel();
+    if (f.dataset.fd != null) d = f.dataset.fd; else r = f.dataset.fr;
+    lbBoard = countBoardId(d, r); store.set("lbBoard", lbBoard); buildBoardSelect(); renderRanks(); return;
+  }
   const b = e.target.closest("[data-board]"); if (!b) return;
   lbBoard = b.dataset.board; store.set("lbBoard", lbBoard); buildBoardSelect(); renderRanks();
 });
