@@ -930,18 +930,10 @@ function renderPicker() {
     <p class="note ptip">${{ free: "Free：沒有限制，任何 9 格都能送出。", locked: "Locked：每一排都要符合前面所有的提示，綠色會自動填好。", strict: "Strict：要符合前面所有的提示，綠色會自動填好，而且必須是成立的等式才能送出。" }[mode]}</p>
     <div class="pactions">
       ${next ? `<button type="button" class="tb primary" data-n="${next}">${states[next] === "half" ? "繼續" : "開始"} 第 ${next} 題</button>` : `<span class="note">全部做完了！</span>`}
-      <span class="jump"><label for="jumpIn">跳到第</label><input id="jumpIn" type="number" inputmode="numeric" min="1" max="${N}" placeholder="${next || 1}"><span>題</span><button type="button" class="tb" id="jumpGo">開始</button></span>
     </div>
-    <p class="note err" id="pjumpNote" hidden></p>
     <div class="pnav"><button type="button" class="tb" data-pg="-1" ${pg === 0 ? "disabled" : ""} aria-label="上一頁">‹</button><span>${from}–${to}</span><button type="button" class="tb" data-pg="1" ${pg === pages - 1 ? "disabled" : ""} aria-label="下一頁">›</button></div>
     <div class="pgrid">${cells}</div>
     <div class="plegend"><span><i class="sw half"></i>玩到一半</span><span><i class="sw win"></i>猜中（數字是次數）</span><span><i class="sw lose"></i>沒猜到</span><span>灰色的題目要先完成前面才會開放</span></div>`;
-  $("jumpGo").onclick = () => {
-    const n = parseInt($("jumpIn").value, 10);
-    if (n >= 1 && n <= N && canOpen(tk, n)) openPuzzle(tk, n);
-    else { $("jumpIn").focus(); $("jumpIn").select(); if (n >= 1 && n <= N) { const t = $("pjumpNote"); t.textContent = `要先完成前面的題目，目前最多到第 ${next} 題。`; t.hidden = false; } }
-  };
-  $("jumpIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("jumpGo").click(); } });
 }
 function renderCalendar() {
   const today = taipeiDate(), tNo = dailyNumber(today);
