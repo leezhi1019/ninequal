@@ -935,7 +935,7 @@ function renderPicker() {
       <div class="pnav"><button type="button" class="tb" data-pg="-1" ${pg === 0 ? "disabled" : ""} aria-label="上一頁">‹</button><span>${from}–${to}</span><button type="button" class="tb" data-pg="1" ${pg === pages - 1 ? "disabled" : ""} aria-label="下一頁">›</button></div>
     </div>
     <div class="pgrid">${cells}</div>
-    <div class="plegend"><span><i class="sw half"></i>玩到一半</span><span><i class="sw win"></i>猜中（數字是次數）</span><span><i class="sw lose"></i>沒猜到</span><span>灰色的題目要先完成前面才會開放</span></div>`;
+    <div class="plegend"><span><i class="sw half"></i>玩到一半</span><span><i class="sw win"></i>猜中（數字是次數）</span><span><i class="sw lose"></i>沒猜到</span></div>`;
 }
 function renderCalendar() {
   const today = taipeiDate(), tNo = dailyNumber(today);
