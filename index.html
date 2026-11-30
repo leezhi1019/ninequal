@@ -251,7 +251,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .rgap{text-align:center;color:var(--muted)}
 .codeout{font-family:var(--f-tile);font-size:1.4rem;font-weight:700;letter-spacing:.12em;color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media (max-width:440px){.tools .tb{padding:5px 9px;font-size:.84rem}}
+@media (max-width:440px){.tools{width:100%;gap:5px}.tools .tb{flex:1 1 auto;padding:5px 7px;font-size:.8rem}}
 
 </style>
 <style>*,*::before,*::after{box-sizing:border-box}body{margin:0;font-size:14px}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
@@ -265,12 +265,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     <h1>Ninequal <small>9 CELLS · 6 TRIES</small></h1>
     <div class="tools">
       <button class="tb" id="btnRules" type="button">Rule</button>
-      <button class="tb" id="btnMake" type="button">出題</button>
-      <button class="tb" id="btnCode" type="button">對戰</button>
-      <button class="tb" id="btnStats" type="button">統計</button>
-      <button class="tb" id="btnRanks" type="button" hidden>排行榜</button>
-      <button class="tb" id="btnLook" type="button" aria-pressed="false">深色</button>
-      <button class="tb primary" id="btnPick" type="button" hidden>選題</button>
+      <button class="tb" id="btnMake" type="button">Create</button>
+      <button class="tb" id="btnCode" type="button">Battle</button>
+      <button class="tb" id="btnStats" type="button">Stats</button>
+      <button class="tb" id="btnRanks" type="button" hidden>Ranks</button>
+      <button class="tb" id="btnLook" type="button" aria-pressed="false">Dark</button>
+      <button class="tb primary" id="btnPick" type="button" hidden>Puzzles</button>
     </div>
   </header>
   <nav class="modes" aria-label="難度">
@@ -280,7 +280,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     <button type="button" class="mode" data-mode="daily">Daily</button>
   </nav>
   <section class="panel" id="ranks" hidden>
-    <h2>排行榜</h2>
+    <h2>Ranks</h2>
     <div class="acct" id="acct"></div>
     <div class="note" id="lbNote" hidden></div>
     <div class="rtabs rcats" id="rcats" role="tablist" aria-label="排行榜分類"></div>
@@ -288,53 +288,53 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     <p class="note" id="rdesc"></p>
     <div class="rhead" id="rhead"></div>
     <div class="rlist" id="rlist"></div>
-    <p class="note">排名用的是你在這台裝置上玩的紀錄，登入後每完成一題會自動更新。所有排名同分時會一路往下比，連「誰先完成」都一樣才並列名次。名字預設是你的 Google 名稱，所有人都看得到，可以按「改名」換成暱稱。</p>
+    <p class="note">排名用的是你在這台裝置上玩的紀錄，登入後每完成一題會自動更新。所有排名同分時會一路往下比，連「誰先完成」都一樣才並列名次。名字預設是你的 Google 名稱，所有人都看得到，可以按「Rename」換成暱稱。</p>
   </section>
   <section class="panel" id="stats" hidden>
-    <h2>統計</h2>
+    <h2>Stats</h2>
     <div class="stattable" id="statTable"></div>
     <h2 id="distTitle">猜中次數分布</h2>
     <div class="dist" id="dist"></div>
     <p class="note">紀錄存在這台裝置的瀏覽器裡。</p>
   </section>
   <section class="panel" id="challenge" hidden>
-    <h2>對戰</h2>
+    <h2>Battle</h2>
     <p class="note">和朋友連線，每回合互相出一題給對方猜。次數少的贏，次數一樣比時間；兩人都沒猜到或完全一樣，這回合不算。先拿到需要勝場的人贏。</p>
     <div id="bAcct"></div>
     <div id="bLobby" class="blobby">
       <div id="bResume"></div>
-      <h3>建立對戰</h3>
+      <h3>New battle</h3>
       <div class="rulepick" role="radiogroup" aria-label="場數">
-        <label><input type="radio" name="bBest" value="3" checked> 三戰兩勝</label>
-        <label><input type="radio" name="bBest" value="5"> 五戰三勝</label>
-        <label><input type="radio" name="bBest" value="7"> 七戰四勝</label>
+        <label><input type="radio" name="bBest" value="3" checked> Best of 3</label>
+        <label><input type="radio" name="bBest" value="5"> Best of 5</label>
+        <label><input type="radio" name="bBest" value="7"> Best of 7</label>
       </div>
       <div class="rulepick" role="radiogroup" aria-label="規則">
         <label><input type="radio" name="bRule" value="free" checked> Free</label>
         <label><input type="radio" name="bRule" value="locked"> Locked</label>
         <label><input type="radio" name="bRule" value="strict"> Strict</label>
       </div>
-      <button class="tb primary" id="bCreate" type="button">建立對戰</button>
+      <button class="tb primary" id="bCreate" type="button">Create room</button>
       <h3><label for="bCodeIn">加入朋友的對戰</label></h3>
       <div class="inrow">
         <input id="bCodeIn" type="text" autocomplete="off" spellcheck="false" maxlength="6" placeholder="6 個字元的房間代碼">
-        <button class="tb primary" id="bJoin" type="button">加入</button>
+        <button class="tb primary" id="bJoin" type="button">Join</button>
       </div>
       <div class="note" id="bNote" hidden></div>
-      <h3>對戰紀錄</h3>
+      <h3>History</h3>
       <div class="bsum" id="bSum"></div>
       <div class="blist" id="bHistory"><p class="note">載入中…</p></div>
     </div>
     <h3><label for="codeIn">朋友出的題目代碼</label></h3>
     <div class="inrow">
       <input id="codeIn" type="text" autocomplete="off" spellcheck="false" maxlength="10" placeholder="輸入 10 個字元的代碼">
-      <button class="tb primary" id="codeBtn" type="button">挑戰</button>
+      <button class="tb primary" id="codeBtn" type="button">Play</button>
     </div>
     <div class="note" id="codeNote" hidden></div>
   </section>
 
   <section class="panel" id="rules" hidden>
-    <h2>規則</h2>
+    <h2>Rule</h2>
     <ul>
       <li>每次猜任意 9 格，字元只有 <code>0–9 + − × ÷ ^ =</code>，猜的內容不用是合法等式。</li>
       <li>答案一定是合法等式：至少一個 <code>=</code>，每一段算出來都相等，例如 <code>1=1=1^1^0</code>。</li>
@@ -348,10 +348,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
           <li><b>Daily</b>：每天一題，所有人同一題，只要求必須是成立的等式，不用照綠色和黃色。台灣時間換日，可以從日曆補玩以前的天數。</li>
         </ul></li>
       <li>Free、Locked、Strict 裡面再分 <b>Easy、Medium、Hard</b> 三種難度，每種 1000 題。三種規則用的是<b>同一批題目，但順序不一樣</b>，所以 Free · Easy #1 不一定是 Locked · Easy #1，答案不能直接照抄。</li>
-      <li>Free、Locked、Strict 要<b>照順序玩</b>：完成前一題（猜中或 6 次用完）才會開放下一題。玩過的題目隨時可以從題目上方的「上一題」回去看。</li>
+      <li>Free、Locked、Strict 要<b>照順序玩</b>：完成前一題（猜中或 6 次用完）才會開放下一題。玩過的題目隨時可以從題目上方的「‹ Prev」回去看。</li>
       <li>順序對每個人都一樣：所有人的 Locked · Hard #37 都是同一題，可以跟朋友比。每題的進度都會存在這台裝置，玩到一半離開，回來會接著玩。</li>
       <li>朋友出的題目，規則（Free / Locked / Strict）由出題的人決定。</li>
-      <li><b>對戰</b>：按「對戰」建立房間（三戰兩勝、五戰三勝或七戰四勝，並選規則），把 6 碼代碼或連結給朋友加入。每回合兩人各出一題給對方，再各自猜對方的題目：次數少的贏，次數一樣比時間；兩人都沒猜到或完全一樣，這回合不算、繼續加賽。雙方都要用 Google 登入。</li>
+      <li><b>對戰</b>：按「Battle」建立房間（Best of 3、5 或 7，並選規則），把 6 碼代碼或連結給朋友加入。每回合兩人各出一題給對方，再各自猜對方的題目：次數少的贏，次數一樣比時間；兩人都沒猜到或完全一樣，這回合不算、繼續加賽。雙方都要用 Google 登入。</li>
       <li>九格下方是計時：按下第一個鍵開始，猜完停止。切到別的 App、鎖手機時會暫停，回到畫面就繼續；中途離開再打開同一題，也會接著算。</li>
       <li>除以 0、<code>0^0</code>、大到算不完的次方都不合法。</li>
     </ul>
@@ -371,7 +371,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
   </section>
 
   <section class="panel" id="maker" hidden>
-    <h2>出題給朋友</h2>
+    <h2>Create</h2>
     <div class="row" id="makeRow" aria-label="你的題目"></div>
     <div class="rulepick" role="radiogroup" aria-label="朋友要用的規則">
       <span>朋友要用的規則</span>
@@ -379,7 +379,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       <label><input type="radio" name="makeRule" value="locked"> Locked</label>
       <label><input type="radio" name="makeRule" value="strict"> Strict</label>
     </div>
-    <div class="inrow"><button class="tb" id="makeClear" type="button">清空</button><button class="tb primary" id="makeBtn" type="button">產生代碼</button></div>
+    <div class="inrow"><button class="tb" id="makeClear" type="button">Clear</button><button class="tb primary" id="makeBtn" type="button">Generate</button></div>
     <div class="note" id="makeNote">用下面的按鈕填 9 格等式，點格子可以改那一格。會先檢查是否合法，再產生一組代碼。</div>
     <div class="fields">
       <label for="makeName">出題人<input id="makeName" type="text" maxlength="20" autocomplete="off" placeholder="你的名字（可不填）"></label>
@@ -387,7 +387,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     </div>
     <div class="share" id="makeOut" hidden>
       <div class="shrow"><span class="shlabel">代碼</span><span class="codeout" id="makeCode"></span></div>
-      <div class="shrow"><span class="shlabel">連結</span><input id="makeLink" type="text" readonly aria-label="題目連結"><button class="tb primary" id="copyLink" type="button">複製連結</button></div>
+      <div class="shrow"><span class="shlabel">連結</span><input id="makeLink" type="text" readonly aria-label="題目連結"><button class="tb primary" id="copyLink" type="button">Copy link</button></div>
       <div class="note" id="linkNote">朋友打開連結就直接開始玩，會看到你的名字和想說的話；代碼只有題目和規則，沒有名字和留言。</div>
     </div>
   </section>
@@ -396,9 +396,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
   <section class="battle" id="battle" hidden></section>
   <div class="from" id="from" hidden><div class="fromname" id="fromName"></div><div class="frommsg" id="fromMsg"></div></div>
   <div class="dnav" id="dnav" hidden>
-    <button type="button" class="tb" id="dPrev">‹ 前一天</button>
+    <button type="button" class="tb" id="dPrev">‹ Prev</button>
     <span id="dLabel"></span>
-    <button type="button" class="tb" id="dNext">後一天 ›</button>
+    <button type="button" class="tb" id="dNext">Next ›</button>
   </div>
   <div class="board" id="board" aria-label="猜題區"></div>
   <div class="status" id="status" role="status" aria-live="polite">填滿 9 格後送出</div>
@@ -407,9 +407,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
   <div class="result" id="result" hidden>
     <div class="countdown" id="countdown" hidden></div>
     <div class="inrow">
-      <button class="tb primary" id="btnNext" type="button" hidden>下一題 →</button>
-      <button class="tb" id="btnShare" type="button">複製成績</button>
-      <button class="tb" id="btnStats2" type="button">看統計</button>
+      <button class="tb primary" id="btnNext" type="button" hidden>Next →</button>
+      <button class="tb" id="btnShare" type="button">Share</button>
+      <button class="tb" id="btnStats2" type="button">Stats</button>
     </div>
     <div class="inrow" id="resultLB" hidden></div>
     <div class="note err" id="syncNote" hidden></div>
@@ -891,11 +891,11 @@ function applyLayout() {
   if (game && isDaily) {
     const t = todayNo(), d = dailyDate(pNo);
     $("dLabel").textContent = `Daily #${pNo} · ${+d.slice(5, 7)}/${+d.slice(8)}${pNo === t ? "（今天）" : ""}`;
-    $("dPrev").textContent = "‹ 前一天"; $("dNext").textContent = "後一天 ›";
+    $("dPrev").textContent = "‹ Prev"; $("dNext").textContent = "Next ›";
     $("dPrev").disabled = pNo <= 1; $("dNext").disabled = pNo >= t;
   } else if (game && !custom && !isBattle) {
     $("dLabel").textContent = `${MODE_NAME[mode]} · ${DIFF_NAME[diff]} #${pNo}`;
-    $("dPrev").textContent = "‹ 上一題"; $("dNext").textContent = "下一題 ›";
+    $("dPrev").textContent = "‹ Prev"; $("dNext").textContent = "Next ›";
     $("dPrev").disabled = pNo <= 1; $("dNext").disabled = !canOpen(track(), pNo + 1);
     $("dNext").title = $("dNext").disabled ? "要先完成這一題" : "";
   }
@@ -927,11 +927,11 @@ function renderPicker() {
       : `<button type="button" class="pk ${st || ""}${n === next ? " next" : ""}" data-n="${n}" aria-label="第 ${n} 題">${n}${sub}</button>`;
   }
   $("picker").innerHTML = `
-    <div class="phead"><h2>${MODE_NAME[mode]} · ${DIFF_NAME[diff]}</h2><span>${finished} / ${N} 題完成</span></div>
+    <div class="phead"><h2>${MODE_NAME[mode]} · ${DIFF_NAME[diff]}</h2><span>${finished} / ${N} done</span></div>
     <div class="rtabs dtabs" role="tablist" aria-label="難度">${Object.keys(DIFF_NAME).map(d => `<button type="button" class="rtab${d === diff ? " on" : ""}" data-diff="${d}">${DIFF_NAME[d]}</button>`).join("")}</div>
     <p class="note ptip">${{ free: "Free：沒有限制，什麼都能送出。", locked: "Locked：要符合所有提示，綠色自動填好。", strict: "Strict：Locked 規則＋等式必須成立。" }[mode]}</p>
     <div class="pbar">
-      ${next ? `<button type="button" class="tb primary" data-n="${next}">${states[next] === "half" ? "繼續" : "開始"} 第 ${next} 題</button>` : `<span class="note">全部做完了！</span>`}
+      ${next ? `<button type="button" class="tb primary" data-n="${next}">${states[next] === "half" ? "Resume" : "Start"} #${next}</button>` : `<span class="note">全部做完了！</span>`}
       <div class="pnav"><button type="button" class="tb" data-pg="-1" ${pg === 0 ? "disabled" : ""} aria-label="上一頁">‹</button><span>${from}–${to}</span><button type="button" class="tb" data-pg="1" ${pg === pages - 1 ? "disabled" : ""} aria-label="下一頁">›</button></div>
     </div>
     <div class="pgrid">${cells}</div>
@@ -944,7 +944,7 @@ function renderCalendar() {
   const first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), days = new Date(Date.UTC(y, m, 0)).getUTCDate();
   let open = 0;
   for (let n = 1; n <= tNo; n++) { const st = puzzleState("daily", n); if (st !== "win" && st !== "lose") open++; }
-  let cells = "日一二三四五六".split("").map(d => `<span class="wd">${d}</span>`).join("") + "<span></span>".repeat(first);
+  let cells = ["S","M","T","W","T","F","S"].map(d => `<span class="wd">${d}</span>`).join("") + "<span></span>".repeat(first);
   for (let d = 1; d <= days; d++) {
     const ds = `${calMonth}-${String(d).padStart(2, "0")}`, n = dailyNumber(ds);
     if (n < 1 || ds > today) { cells += `<span class="pk off">${d}</span>`; continue; }
@@ -957,7 +957,7 @@ function renderCalendar() {
   $("picker").innerHTML = `
     <div class="phead"><h2>Daily</h2><span>${open ? `還有 ${open} 天沒完成` : "每一天都完成了！"}</span></div>
     <div class="pbar">
-      <button type="button" class="tb primary" data-n="${tNo}">${tSt === "win" || tSt === "lose" ? "看今天的結果" : tSt === "half" ? "繼續今天" : "玩今天"}（#${tNo}）</button>
+      <button type="button" class="tb primary" data-n="${tNo}">${tSt === "win" || tSt === "lose" ? "Today's result" : tSt === "half" ? "Resume today" : "Play today"} #${tNo}</button>
       <div class="pnav"><button type="button" class="tb" data-mo="-1" ${calMonth <= minM ? "disabled" : ""} aria-label="上個月">‹</button><span>${y}/${m}</span><button type="button" class="tb" data-mo="1" ${calMonth >= maxM ? "disabled" : ""} aria-label="下個月">›</button></div>
     </div>
     <div class="pgrid cal">${cells}</div>
@@ -993,7 +993,7 @@ function buildKeys() {
   const digit = k => mkKey(grid, k, k), op = k => mkKey(grid, k, show(k), "op");
   ["+", "-", "*", "/", "^", "="].forEach(op);
   ["1", "2", "3", "4", "5"].forEach(digit); mkKey(grid, "Backspace", "⌫", "wide");
-  ["6", "7", "8", "9", "0"].forEach(digit); mkKey(grid, "Enter", "送出", "wide enter");
+  ["6", "7", "8", "9", "0"].forEach(digit); mkKey(grid, "Enter", "Enter", "wide enter");
 }
 document.addEventListener("keydown", e => {
   if ((e.target.tagName === "INPUT" && !["checkbox", "radio"].includes(e.target.type)) || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -1073,7 +1073,7 @@ $("makeBtn").onclick = () => {
   let link = SITE + "#q-" + code;
   if (name || msg) link += "-" + hex(name) + (msg ? "-" + hex(msg) : "");
   $("makeLink").value = link;
-  note.className = "note ok"; note.textContent = `合法！朋友會用 ${MODE_NAME[r]} 規則玩。把連結傳給他就能直接玩；或給他代碼，從「輸入代碼」貼上。`;
+  note.className = "note ok"; note.textContent = `合法！朋友會用 ${MODE_NAME[r]} 規則玩。把連結傳給他就能直接玩；或給他代碼，在「Battle」裡的代碼欄貼上。`;
 };
 $("codeBtn").onclick = () => {
   const d = decodeCode($("codeIn").value);
@@ -1135,7 +1135,7 @@ function computeStats() {
 }
 function renderStats() {
   const st = computeStats(), k = statKey();
-  $("statTable").innerHTML = `<table><thead><tr><th>模式</th><th>局數</th><th>勝率</th><th>連勝</th><th>最長連勝</th></tr></thead><tbody>${STAT_KEYS.map(m => {
+  $("statTable").innerHTML = `<table><thead><tr><th>Mode</th><th>Played</th><th>Win %</th><th>Streak</th><th>Best</th></tr></thead><tbody>${STAT_KEYS.map(m => {
     const s = st[m], pct = s.played ? Math.round((100 * s.won) / s.played) + "%" : "–";
     return `<tr class="${m === k ? "cur" : ""}"><td>${STAT_NAME[m]}</td><td>${s.played}</td><td>${pct}</td><td>${s.streak}</td><td>${s.best}</td></tr>`;
   }).join("")}</tbody></table>`;
@@ -1166,7 +1166,7 @@ $("btnShare").onclick = () => {
 let cdTimer = null;
 function msToTaipeiMidnight() { const off = 8 * 3600e3, now = Date.now(); return (Math.floor((now + off) / 864e5) + 1) * 864e5 - off - now; }
 function tickCountdown() {
-  if (pNo !== todayNo()) { $("countdown").innerHTML = "新的 Daily 已經出來了，按「選題」去玩。"; clearInterval(cdTimer); return; }
+  if (pNo !== todayNo()) { $("countdown").innerHTML = "新的 Daily 已經出來了，按「Puzzles」去玩。"; clearInterval(cdTimer); return; }
   const t = Math.floor(msToTaipeiMidnight() / 1000), p = v => String(v).padStart(2, "0");
   $("countdown").innerHTML = `下一題 Daily 還有 <b>${p(Math.floor(t / 3600))}:${p(Math.floor((t % 3600) / 60))}:${p(t % 60)}</b>`;
 }
@@ -1178,7 +1178,7 @@ function showResult(on) {
   if (cd) { tickCountdown(); cdTimer = setInterval(tickCountdown, 1000); }
   const nx = on ? nextPuzzle() : 0;
   $("btnNext").hidden = !nx; $("btnNext").dataset.n = nx || "";
-  $("btnNext").textContent = isDaily ? `下一題（${dailyDate(nx || 1).slice(5).replace("-", "/")}）→` : `下一題（#${nx}）→`;
+  $("btnNext").textContent = isDaily ? `Next ${dailyDate(nx || 1).slice(5).replace("-", "/")} →` : `Next #${nx} →`;
   applyLayout();
   paintResultLB();
 }
@@ -1387,19 +1387,19 @@ function renderAcct() {
   if (!me) {
     const p = document.createElement("p"); p.className = "note"; p.textContent = "不用登入也能看排行榜。用 Google 登入後，你玩過的紀錄會存在帳號裡，換手機、換瀏覽器登入同一個帳號都看得到，成績也會上排行榜。";
     if (IN_APP) { el.append(p, inAppBox()); return; }
-    const b = document.createElement("button"); b.type = "button"; b.className = "tb primary"; b.textContent = "用 Google 登入"; b.onclick = signIn;
+    const b = document.createElement("button"); b.type = "button"; b.className = "tb primary"; b.textContent = "Sign in with Google"; b.onclick = signIn;
     const h = document.createElement("p"); h.className = "note small"; h.textContent = "在 LINE、IG、FB 裡打開的話，要先改用瀏覽器（Safari 或 Chrome）開啟才能登入。";
     el.append(p, b, h); return;
   }
   const who = document.createElement("span"); who.className = "who"; who.textContent = `已登入：${myName}`;
-  const ren = document.createElement("button"); ren.type = "button"; ren.className = "tb"; ren.textContent = "改名";
-  const out = document.createElement("button"); out.type = "button"; out.className = "tb"; out.textContent = "登出";
+  const ren = document.createElement("button"); ren.type = "button"; ren.className = "tb"; ren.textContent = "Rename";
+  const out = document.createElement("button"); out.type = "button"; out.className = "tb"; out.textContent = "Sign out";
   out.onclick = signOutAll;
   ren.onclick = () => {
     el.innerHTML = "";
     const inp = document.createElement("input"); inp.type = "text"; inp.maxLength = 20; inp.value = myName; inp.id = "nameIn"; inp.setAttribute("aria-label", "排行榜上的名字");
-    const ok = document.createElement("button"); ok.type = "button"; ok.className = "tb primary"; ok.textContent = "儲存";
-    const no = document.createElement("button"); no.type = "button"; no.className = "tb"; no.textContent = "取消"; no.onclick = renderAcct;
+    const ok = document.createElement("button"); ok.type = "button"; ok.className = "tb primary"; ok.textContent = "Save";
+    const no = document.createElement("button"); no.type = "button"; no.className = "tb"; no.textContent = "Cancel"; no.onclick = renderAcct;
     ok.onclick = async () => {
       const v = inp.value.trim(); if (!v) { inp.focus(); return; }
       myName = v.slice(0, 20); ok.disabled = true; ok.textContent = "儲存中…";
@@ -1514,7 +1514,7 @@ const BOARDS = [
 
   { id: "pts", group: "題目", name: "積分", desc: "每題答對依難度和規則給分：Easy 1、Medium 2、Hard 4 分，再乘上 Free ×1、Locked ×2、Strict ×3。同分依序比：Hard 題數多、猜的總次數少、總時間短，最後比誰先完成。",
     stat: u => ({ p1: u.p1 || 0, hard: agg(u, RULES, ["hard"]).wo, ...agg(u) }), need: s => s.p1 > 0, keys: s => [-s.p1, -s.hard, s.tri, s.ms], val: s => `${s.p1} 分` },
-  { id: "pts2", group: "題目", name: "積分＋猜得少加分", desc: "跟「積分」一樣，但每題再依猜中次數加倍：1 次 ×2、2 次 ×1.5、3 次 ×1.2、4 次以上 ×1。同分比基本積分高，再比總次數少、總時間短、誰先完成。",
+  { id: "pts2", group: "題目", name: "積分＋猜得少加分", desc: "跟「Points」一樣，但每題再依猜中次數加倍：1 次 ×2、2 次 ×1.5、3 次 ×1.2、4 次以上 ×1。同分比基本積分高，再比總次數少、總時間短、誰先完成。",
     stat: u => ({ p2: u.p2 || 0, p1: u.p1 || 0, ...agg(u) }), need: s => s.p2 > 0, keys: s => [-s.p2, -s.p1, s.tri, s.ms], val: s => `${s.p2} 分` },
   { id: "week", group: "題目", name: "本週積分", desc: "這一週（台灣時間週一開始）拿到的「積分＋猜得少加分」，每週一歸零。同分比誰先完成。",
     stat: u => ({ v: u.wk === weekKey(Date.now()) ? u.p2w || 0 : 0 }), need: s => s.v > 0, keys: s => [-s.v], val: s => `${s.v} 分` },
@@ -1557,12 +1557,12 @@ function rankRows(board, users) {
 /* category tabs, then every board in that category as a button */
 const CATS = [
   { id: "daily", name: "Daily", ids: ["daily", "dstreak", "dpts", "davg"] },
-  { id: "pts", name: "積分", ids: ["pts", "pts2", "week", "month"] },
-  { id: "count", name: "題數", ids: null },
-  { id: "perf", name: "表現", ids: ["avg", "rate", "speed", "nstreak"] },
+  { id: "pts", name: "Points", ids: ["pts", "pts2", "week", "month"] },
+  { id: "count", name: "Solved", ids: null },
+  { id: "perf", name: "Skill", ids: ["avg", "rate", "speed", "nstreak"] },
 ];
-const SHORT = { daily: "每天排名", dstreak: "連勝", dpts: "總分", davg: "平均次數", pts: "積分", pts2: "積分＋猜得少加分", week: "本週積分", month: "本月積分",
-  solved: "總答對", avg: "平均猜幾次", rate: "勝率", speed: "平均速度", nstreak: "連勝" };
+const SHORT = { daily: "Today", dstreak: "Streak", dpts: "Total", davg: "Avg guesses", pts: "Points", pts2: "Points+", week: "This week", month: "This month",
+  solved: "Total", avg: "Avg guesses", rate: "Win %", speed: "Avg time", nstreak: "Streak" };
 const catOf = id => (CATS.find(c => c.ids && c.ids.includes(id)) || CATS[2]).id;
 function chip(id, label) { return `<button type="button" class="rchip${id === lbBoard ? " on" : ""}" data-board="${id}" aria-pressed="${id === lbBoard}">${label}</button>`; }
 function buildBoardSelect() {
@@ -1573,8 +1573,8 @@ function buildBoardSelect() {
     // two filters; together they pick one of the count boards (全部 + 全部 = every puzzle)
     const [fd, fr] = countSel();
     const fchip = (kind, v, label) => { const on = (kind === "d" ? fd : fr) === v; return `<button type="button" class="rchip${on ? " on" : ""}" data-f${kind}="${v}" aria-pressed="${on}">${label}</button>`; };
-    h += `<div class="crow"><span class="clab">難度</span>${fchip("d", "", "全部")}${DIFFS.map(d => fchip("d", d, DIFF_NAME[d])).join("")}</div>`;
-    h += `<div class="crow"><span class="clab">規則</span>${fchip("r", "", "全部")}${RULES.map(r => fchip("r", r, MODE_NAME[r])).join("")}</div>`;
+    h += `<div class="crow"><span class="clab">Level</span>${fchip("d", "", "All")}${DIFFS.map(d => fchip("d", d, DIFF_NAME[d])).join("")}</div>`;
+    h += `<div class="crow"><span class="clab">Rule</span>${fchip("r", "", "All")}${RULES.map(r => fchip("r", r, MODE_NAME[r])).join("")}</div>`;
   } else {
     h += `<div class="crow">${CATS.find(c => c.id === cat).ids.map(id => chip(id, SHORT[id])).join("")}</div>`;
   }
@@ -1694,7 +1694,7 @@ document.addEventListener("visibilitychange", () => {
 
 /* ---------- 對戰 (battle): two friends, each round both set a puzzle for the other, fewer guesses wins, then less time ---------- */
 const ROOM_CH = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const BEST_NAME = { 3: "三戰兩勝", 5: "五戰三勝", 7: "七戰四勝" };
+const BEST_NAME = { 3: "Best of 3", 5: "Best of 5", 7: "Best of 7" };
 const B = { code: "", room: null, eq: {}, res: {}, unsub: [], mk: Array(COLS).fill(""), pos: 0, err: "", busy: false };
 let isBattle = false, battleRound = 0, pendingJoin = "";
 const bNeed = () => ((B.room && B.room.bestOf) || 3) / 2 + 0.5;
@@ -1811,7 +1811,7 @@ const eqTxt = e => (e ? [...e.eq].map(show).join("") : "");
 function paintBattle() {
   if (view !== "battle") { paintResultLB(); return; }
   const el = $("battle");
-  if (!B.room) { el.innerHTML = `<div class="bcard"><p>${B.code ? "載入對戰中…（如果一直沒出現，可能是房間不存在）" : ""}</p><button type="button" class="tb" data-bact="leave">回到選題</button></div>`; applyLayout(); return; }
+  if (!B.room) { el.innerHTML = `<div class="bcard"><p>${B.code ? "載入對戰中…（如果一直沒出現，可能是房間不存在）" : ""}</p><button type="button" class="tb" data-bact="leave">Back</button></div>`; applyLayout(); return; }
   const st = bState(); if (!st) return;
   const room = B.room, link = SITE + "#b-" + B.code;
   let h = `<div class="bhead">
@@ -1820,40 +1820,40 @@ function paintBattle() {
       <div class="bp"><span class="bs">${st.opW}</span><span class="bn">${esc(st.opName || "等待中")}</span></div>
     </div>`;
   if (st.phase === "join") {
-    h += `<div class="bcard"><h3>等朋友加入</h3><p>把房間代碼或連結傳給朋友，他打開後按「對戰」輸入代碼就能加入。</p>
+    h += `<div class="bcard"><h3>等朋友加入</h3><p>把房間代碼或連結傳給朋友，他打開後按「Battle」輸入代碼就能加入。</p>
       <div class="codeout">${B.code}</div>
-      <div class="shrow"><input id="bLink" type="text" readonly value="${esc(link)}" aria-label="對戰連結"><button type="button" class="tb primary" data-bact="copy">複製連結</button></div>
+      <div class="shrow"><input id="bLink" type="text" readonly value="${esc(link)}" aria-label="對戰連結"><button type="button" class="tb primary" data-bact="copy">Copy link</button></div>
       <p class="note" id="bCopyNote"></p></div>`;
   } else if (st.phase === "over") {
     const iWon = st.myW > st.opW;
     h += `<div class="bcard bover ${iWon ? "win" : "lose"}"><h3>${iWon ? "你贏了！" : "對手贏了"}</h3><p>最終比分 ${st.myW} : ${st.opW}</p>
-      <div class="inrow"><button type="button" class="tb primary" data-bact="lobby">再開一場</button><button type="button" class="tb" data-bact="leave">回到選題</button></div></div>`;
+      <div class="inrow"><button type="button" class="tb primary" data-bact="lobby">Rematch</button><button type="button" class="tb" data-bact="leave">Back</button></div></div>`;
   } else {
-    h += `<div class="bcard"><h3>第 ${st.r} 回合</h3>`;
+    h += `<div class="bcard"><h3>Round ${st.r}</h3>`;
     if (st.phase === "set") {
       h += `<p>出一題給對手猜（要是成立的等式）。用下面的按鍵輸入，點格子可以改那一格。</p>
         <div class="row" id="bRow">${B.mk.map((c, i) => `<div class="tile pick${c ? " filled" : ""}${i === B.pos ? " cur" : ""}" data-bt="${i}">${c ? esc(show(c)) : ""}</div>`).join("")}</div>
         ${B.err ? `<p class="note err">${esc(B.err)}</p>` : ""}
-        <div class="inrow"><button type="button" class="tb" data-bact="clear">清空</button><button type="button" class="tb primary" data-bact="sendEq"${B.busy ? " disabled" : ""}>送出題目</button></div>`;
+        <div class="inrow"><button type="button" class="tb" data-bact="clear">Clear</button><button type="button" class="tb primary" data-bact="sendEq"${B.busy ? " disabled" : ""}>Send</button></div>`;
     } else if (st.phase === "waitEq") {
       h += `<p>你的題目送出了：<code>${esc(eqTxt(B.eq[`${st.r}_${st.mine}`]))}</code></p><p class="bwait">等對手出題…</p>`;
     } else if (st.phase === "solve") {
       const started = store.get(`p:battle:${B.code}:${st.r}`, null);
-      h += `<p>兩邊都出好題了，換你猜對手的題目。計時從你按下第一個鍵開始。</p><button type="button" class="tb primary big" data-bact="solve">${started ? "繼續猜" : "開始猜"}</button>`;
+      h += `<p>兩邊都出好題了，換你猜對手的題目。計時從你按下第一個鍵開始。</p><button type="button" class="tb primary big" data-bact="solve">${started ? "Resume" : "Start"}</button>`;
     } else if (st.phase === "waitRes") {
       h += `<p>你猜完了：<b>${resTxt(B.res[`${st.r}_${st.mine}`])}</b></p><p class="bwait">等對手猜完…</p>`;
     }
     h += `</div>`;
   }
   if (st.rounds.length) {
-    h += `<div class="bcard"><h3>回合紀錄</h3><div class="bhist">` + st.rounds.slice().reverse().map(x =>
+    h += `<div class="bcard"><h3>Rounds</h3><div class="bhist">` + st.rounds.slice().reverse().map(x =>
       `<div class="bround ${x.w === "a" ? "win" : x.w === "b" ? "lose" : "draw"}">
         <div class="brt">第 ${x.r} 回合 · ${x.w === "a" ? "你贏" : x.w === "b" ? "對手贏" : "平手，不算"}</div>
         <div class="brl"><span>你</span><b>${resTxt(x.a)}</b><code>${esc(eqTxt(x.opEq))}</code></div>
         <div class="brl"><span>對手</span><b>${resTxt(x.b)}</b><code>${esc(eqTxt(x.myEq))}</code></div>
       </div>`).join("") + `</div><p class="note">每行最後是那個人猜的題目。</p></div>`;
   }
-  h += `<div class="inrow bfoot"><button type="button" class="tb" data-bact="leave">離開（之後可以從「對戰」回來）</button></div>`;
+  h += `<div class="inrow bfoot"><button type="button" class="tb" data-bact="leave">離開（之後可以從「Battle」回來）</button></div>`;
   el.innerHTML = h;
   applyLayout();
 }
@@ -1881,7 +1881,7 @@ function renderLobby() {
   if (!me) {
     const p = document.createElement("p"); p.className = "note"; p.textContent = "對戰要先用 Google 登入，雙方都要登入。";
     if (IN_APP) acct.append(p, inAppBox());
-    else { const b = document.createElement("button"); b.type = "button"; b.className = "tb primary"; b.textContent = "用 Google 登入"; b.onclick = signIn; acct.append(p, b); }
+    else { const b = document.createElement("button"); b.type = "button"; b.className = "tb primary"; b.textContent = "Sign in with Google"; b.onclick = signIn; acct.append(p, b); }
     lobby.hidden = false; $("bCreate").disabled = true; return;
   }
   $("bCreate").disabled = false; lobby.hidden = false;
@@ -1952,7 +1952,7 @@ $("bCodeIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preve
 /* ---------- light / dark look ---------- */
 function syncLook() {
   const dark = document.documentElement.getAttribute("data-look") === "dark";
-  $("btnLook").textContent = dark ? "淺色" : "深色";
+  $("btnLook").textContent = dark ? "Light" : "Dark";
   $("btnLook").setAttribute("aria-pressed", dark);
   $("btnLook").setAttribute("aria-label", dark ? "切換成淺色模式" : "切換成深色模式");
 }
