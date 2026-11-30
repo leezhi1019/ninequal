@@ -70,6 +70,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
   border:2px solid var(--line);border-radius:7px;font-family:var(--f-tile);font-weight:700;
   font-size:clamp(1rem,5vw,1.55rem);color:var(--ink);box-sizing:border-box;user-select:none;transition:transform .12s}
 .tile.filled{border-color:var(--muted);transform:scale(1.04)}
+.tile.lock{background:color-mix(in srgb,var(--g) 18%,var(--surface));border-color:var(--g);color:var(--g)}
 .tile.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
 .tile.pick{cursor:pointer}
 .tile.g,.tile.y,.tile.r{color:var(--on-state);border-color:transparent;animation:flip .4s both}
@@ -339,8 +340,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       <li>上面四個模式差在<b>規則</b>：
         <ul>
           <li><b>Free</b>：沒有限制，任何 9 格都能送出。</li>
-          <li><b>Locked</b>：猜到的綠色必須留在原位，出現過的黃色字元一定要用上（看之前某排有幾個黃或綠，之後至少要用那麼多個）。</li>
-          <li><b>Strict</b>：Locked 的規則，再加上必須是成立的等式（後面是 ✓）才能送出，而且紅色（確定沒有）的字元不能再用，按鍵會鎖住。</li>
+          <li><b>Locked</b>：每一排都必須符合前面所有提示，也就是「有可能是答案」：綠色會自動填好並鎖住；黃色不能放回同一格，而且要用夠數量；紅色代表那格不是它，如果同一個字元有紅色，就代表數量剛好是黃＋綠那麼多（全紅就是答案裡沒有）。鍵盤會依游標所在的格子鎖住不可能的字元；數量已滿時再按，會把你剛放的那個搬過來。九格下方會顯示「這排還缺」的字元。</li>
+          <li><b>Strict</b>：Locked 的全部規則，再加上必須是成立的等式（後面是 ✓）才能送出。</li>
           <li><b>Daily</b>：每天一題，所有人同一題，只要求必須是成立的等式，不用照綠色和黃色。台灣時間換日，可以從日曆補玩以前的天數。</li>
         </ul></li>
       <li>Free、Locked、Strict 裡面再分 <b>Easy、Medium、Hard</b> 三種難度，每種 1000 題。三種規則用的是<b>同一批題目，但順序不一樣</b>，所以 Free · Easy #1 不一定是 Locked · Easy #1，答案不能直接照抄。</li>
@@ -625,7 +626,7 @@ function saveProgress() {
 /* rule level: free = anything goes; locked = keep greens, use yellows; strict = locked + must be a valid equation; daily = valid equation only */
 let friendRule = "free";
 const rule = () => (isBattle ? (B.room && B.room.rule) || "free" : custom ? friendRule : isDaily ? "daily" : mode);
-const RULE_TIP = { free: "", locked: " · 綠色留原位、黃色要用上", strict: " · 綠黃要用上、紅色不能用、必須是成立的等式", daily: " · 必須是成立的等式" };
+const RULE_TIP = { free: "", locked: " · 要符合所有提示", strict: " · 要符合所有提示、必須是成立的等式", daily: " · 必須是成立的等式" };
 function baseStatus() {
   const tag = RULE_TIP[rule()];
   if (isBattle) return `對戰 · 第 ${pNo} 回合 · ${MODE_NAME[rule()]}` + tag;
@@ -644,11 +645,106 @@ function buildBoard() {
     boardEl.appendChild(row);
   }
 }
+/* ---------- Locked / Strict: everything the clues prove, used to pre-fill greens, lock keys and check rows ---------- */
+const hintMode = () => rule() === "locked" || rule() === "strict";
+/* fixed[i]: green letter at i; notAt[i]: letters proven not at i; minC/maxC: how many of each letter the answer has */
+function knowledge() {
+  const fixed = Array(COLS).fill(""), notAt = Array.from({ length: COLS }, () => new Set()), minC = {}, maxC = {};
+  for (const { s: g, res } of guesses) {
+    const gy = {}, red = {};
+    for (let i = 0; i < COLS; i++) {
+      const c = g[i];
+      if (res[i] === "g") { fixed[i] = c; gy[c] = (gy[c] || 0) + 1; }
+      else { notAt[i].add(c); if (res[i] === "y") gy[c] = (gy[c] || 0) + 1; else red[c] = true; }
+    }
+    for (const c in gy) minC[c] = Math.max(minC[c] || 0, gy[c]);
+    for (const c in red) { const n = gy[c] || 0; maxC[c] = Math.min(maxC[c] ?? Infinity, n); }
+  }
+  return { fixed, notAt, minC, maxC };
+}
+const lockedAt = i => hintMode() && !!knowledge().fixed[i];
+function freeCells() { const K = knowledge(); return [...Array(COLS).keys()].filter(i => !(hintMode() && K.fixed[i])); }
+/* start a fresh row: greens already in place */
+let placeOrder = [];
+function resetRow(saved) {
+  const K = knowledge(), hm = hintMode();
+  cur = Array(COLS).fill("");
+  if (saved) cur = saved.map(c => (typeof c === "string" && ALPHA.includes(c) ? c : ""));
+  if (hm) K.fixed.forEach((c, i) => { if (c) cur[i] = c; });
+  placeOrder = [];
+  const free = freeCells();
+  pos = free.find(i => !cur[i]) ?? free[0] ?? 0;
+}
+/* may letter k go in cell i right now? */
+function keyBlock(k, i) {
+  const K = knowledge();
+  if ((K.maxC[k] ?? Infinity) === 0) return `${MODE_NAME[rule()]}：答案裡沒有 ${show(k)}`;
+  const greens = K.fixed.filter(c => c === k).length;
+  if (greens >= (K.maxC[k] ?? Infinity)) return `${MODE_NAME[rule()]}：${show(k)} 都已經填好了，不能再放`;
+  if (K.notAt[i].has(k)) return `${MODE_NAME[rule()]}：第 ${i + 1} 格不會是 ${show(k)}`;
+  return "";
+}
+/* what this row still needs, e.g. "1 ×2、=" */
+function missingText() {
+  const K = knowledge(), need = [];
+  ALPHA.split("").forEach(c => { const have = cur.filter(x => x === c).length, m = K.minC[c] || 0; if (have < m) need.push(show(c) + (m - have > 1 ? ` ×${m - have}` : "")); });
+  return need.join("、");
+}
+function rowStatus() {
+  const m = hintMode() && !done ? missingText() : "";
+  if (m) return setStatus(`這排還缺：${m}`);
+  setStatus(guesses.length ? `還有 ${ROWS - guesses.length} 次機會` : baseStatus());
+}
+/* editing the row when greens are locked: skip locked cells; a letter already at its limit moves here from where you put it */
+function editCur(k) {
+  const free = freeCells(), K = knowledge();
+  const step = d => { const j = free.indexOf(pos); return free[Math.min(free.length - 1, Math.max(0, (j < 0 ? 0 : j) + d))]; };
+  if (k === "ArrowLeft") { pos = step(-1); return true; }
+  if (k === "ArrowRight") { pos = step(1); return true; }
+  if (k === "Delete") { cur[pos] = ""; return true; }
+  if (k === "Backspace") {
+    if (!cur[pos]) { const j = free.indexOf(pos); if (j > 0) pos = free[j - 1]; }
+    cur[pos] = ""; placeOrder = placeOrder.filter(i => i !== pos); return true;
+  }
+  if (!ALPHA.includes(k)) return false;
+  const why = keyBlock(k, pos); if (why) { setStatus(why, "err"); return false; }
+  const max = K.maxC[k] ?? Infinity;
+  const count = cur.filter((c, i) => c === k && i !== pos).length;
+  if (count + 1 > max) { // auto-move: clear the copy you placed most recently
+    const mine = free.filter(i => i !== pos && cur[i] === k);
+    const from = [...placeOrder].reverse().find(i => mine.includes(i)) ?? mine[mine.length - 1];
+    if (from == null) { setStatus(`${MODE_NAME[rule()]}：${show(k)} 都已經填好了，不能再放`, "err"); return false; }
+    cur[from] = ""; placeOrder = placeOrder.filter(i => i !== from);
+  }
+  cur[pos] = k; placeOrder = placeOrder.filter(i => i !== pos); placeOrder.push(pos);
+  const j = free.indexOf(pos), next = free.slice(j + 1).find(i => !cur[i]);
+  if (next != null) pos = next; else if (j < free.length - 1) pos = free[j + 1];
+  return true;
+}
+/* a full row must be possible as the answer */
+function consistentError(g) {
+  const K = knowledge(), name = MODE_NAME[rule()];
+  for (let i = 0; i < COLS; i++) {
+    if (K.fixed[i] && g[i] !== K.fixed[i]) return `${name}：第 ${i + 1} 格必須是 ${show(K.fixed[i])}`;
+    if (K.notAt[i].has(g[i])) return `${name}：第 ${i + 1} 格不會是 ${show(g[i])}`;
+  }
+  for (const c of ALPHA) {
+    const n = [...g].filter(x => x === c).length;
+    if (n < (K.minC[c] || 0)) return `${name}：${show(c)} 至少要 ${K.minC[c]} 個`;
+    if (n > (K.maxC[c] ?? Infinity)) return K.maxC[c] === 0 ? `${name}：答案裡沒有 ${show(c)}` : `${name}：${show(c)} 剛好 ${K.maxC[c]} 個`;
+  }
+  return null;
+}
 function paintKeys() {
   document.querySelectorAll(".key[data-k]").forEach(k => {
     k.classList.remove("g", "y", "r");
-    const st = view === "game" && !done && !panelOpen ? keyState[k.dataset.k] : null; if (st) k.classList.add(st); // colors only while a puzzle is in play
-    const off = st === "r" && rule() === "strict"; // Strict: a letter known to be absent can't be typed
+    const playing = view === "game" && !done && !panelOpen, c = k.dataset.k;
+    let off = false;
+    if (playing && hintMode()) { // Locked / Strict: the keys describe the empty cells only
+      const K = knowledge(), have = cur.filter(x => x === c).length;
+      off = !!keyBlock(c, pos);
+      if (!off && have < (K.minC[c] || 0)) k.classList.add("y");
+    } else if (playing && keyState[c]) k.classList.add(keyState[c]); // colors only while a puzzle is in play
     k.classList.toggle("off", off); k.setAttribute("aria-disabled", off);
   });
 }
@@ -673,8 +769,11 @@ function render(animateRow = -1) {
       } else if (r === guesses.length && !done) {
         t.style.animation = "";
         t.textContent = cur[c] ? show(cur[c]) : "";
-        t.className = "tile" + (cur[c] ? " filled" : "") + (c === pos ? " cur" : "") + " pick";
-        t.onclick = () => { if (!done) { pos = c; render(); } };
+        if (lockedAt(c)) { t.className = "tile lock"; t.onclick = null; }
+        else {
+          t.className = "tile" + (cur[c] ? " filled" : "") + (c === pos ? " cur" : "") + " pick";
+          t.onclick = () => { if (!done) { pos = c; render(); } };
+        }
       } else { t.style.animation = ""; t.textContent = ""; t.className = "tile"; }
     });
   });
@@ -700,12 +799,9 @@ function startGame(m, n, ans, key) {
   if (done && !fin.t) fin = { t: Date.now(), w: guesses[guesses.length - 1].s === answer ? 1 : 0 };
   hidPaused = false;
   if (!done && startT) segT = Date.now(); // reopening a started puzzle: the clock runs as soon as the board is shown
-  cur = Array(COLS).fill(""); pos = 0;
-  if (!done && p && Array.isArray(p.c) && p.c.length === COLS) {
-    cur = p.c.map(c => (typeof c === "string" && ALPHA.includes(c) ? c : ""));
-    pos = Math.max(0, cur.indexOf(""));
-  }
+  resetRow(!done && p && Array.isArray(p.c) && p.c.length === COLS ? p.c : null);
   showResult(done);
+  if (!done && hintMode() && guesses.length) rowStatus();
   setView("game");
   render();
   syncModes();
@@ -738,34 +834,23 @@ function press(k) {
     B.pos = editRow(B.mk, B.pos, k); B.err = ""; return paintBattle();
   }
   if (view !== "game" || done || panelOpen) return;
-  if (ALPHA.includes(k) && rule() === "strict" && keyState[k] === "r") { setStatus(`Strict：答案裡沒有 ${show(k)}，不能再用`, "err"); return; }
-  if (ALPHA.includes(k) && !startT) { startT = Date.now(); segT = startT; } // the clock starts at the first keystroke
   if (k === "Enter") return submit();
-  if (k === "Backspace") setStatus(baseStatus());
+  if (hintMode()) {
+    if (ALPHA.includes(k) && keyBlock(k, pos)) { setStatus(keyBlock(k, pos), "err"); return; }
+    if (ALPHA.includes(k) && !startT) { startT = Date.now(); segT = startT; } // the clock starts at the first keystroke
+    if (editCur(k)) { rowStatus(); render(); }
+    return;
+  }
+  if (ALPHA.includes(k) && !startT) { startT = Date.now(); segT = startT; }
+  if (k === "Backspace") setStatus(guesses.length ? `還有 ${ROWS - guesses.length} 次機會` : baseStatus());
   pos = editRow(cur, pos, k);
   render();
-}
-/* strict mode: returns a message when the row ignores earlier hints */
-function strictError(g) {
-  const need = {};
-  for (const { s: prev, res } of guesses) {
-    for (let i = 0; i < COLS; i++) if (res[i] === "g" && g[i] !== prev[i]) return `${MODE_NAME[rule()]}：第 ${i + 1} 格必須是 ${show(prev[i])}`;
-    const cnt = {};
-    for (let i = 0; i < COLS; i++) if (res[i] !== "r") cnt[prev[i]] = (cnt[prev[i]] || 0) + 1;
-    for (const c in cnt) need[c] = Math.max(need[c] || 0, cnt[c]);
-  }
-  if (rule() === "strict") for (const c of g) if (keyState[c] === "r") return `Strict：答案裡沒有 ${show(c)}，不能再用`;
-  for (const c in need) {
-    const have = [...g].filter(x => x === c).length;
-    if (have < need[c]) return `${MODE_NAME[rule()]}：必須用到 ${need[c]} 個 ${show(c)}`;
-  }
-  return null;
 }
 function submit(replay = false) {
   if (cur.some(c => !c)) { setStatus("要填滿 9 格", "err"); shake(); return; }
   const g = cur.join("");
-  if (!replay && (rule() === "locked" || rule() === "strict")) {
-    const se = strictError(g);
+  if (!replay && hintMode()) {
+    const se = consistentError(g);
     if (se) { setStatus(se, "err"); shake(); return; }
   }
   if (!replay && (rule() === "strict" || rule() === "daily")) {
@@ -781,9 +866,9 @@ function submit(replay = false) {
   const win = g === answer;
   if (win) { done = true; setStatus(`答對了！用了 ${guesses.length} 次`, "win"); }
   else if (guesses.length === ROWS) { done = true; setStatus(`沒猜到，答案是 <code>${[...answer].map(show).join("")}</code>`); }
-  else setStatus(`還有 ${ROWS - guesses.length} 次機會`);
-  cur = Array(COLS).fill(""); pos = 0;
-  if (replay) return;
+  if (replay) { cur = Array(COLS).fill(""); pos = 0; return; }
+  resetRow(null);
+  if (!done) rowStatus();
   if (done) { actMs = playMs(); segT = 0; fin = { t: Date.now(), w: win ? 1 : 0 }; showResult(true); }
   render(row);
   if (done && isBattle) postBattleResult();
@@ -832,7 +917,7 @@ function renderPicker() {
   $("picker").innerHTML = `
     <div class="phead"><h2>${MODE_NAME[mode]} · ${DIFF_NAME[diff]}</h2><span>${finished} / ${N} 題完成</span></div>
     <div class="rtabs dtabs" role="tablist" aria-label="難度">${Object.keys(DIFF_NAME).map(d => `<button type="button" class="rtab${d === diff ? " on" : ""}" data-diff="${d}">${DIFF_NAME[d]}</button>`).join("")}</div>
-    <p class="note ptip">${{ free: "Free：沒有限制，任何 9 格都能送出。", locked: "Locked：綠色要留在原位，黃色字元一定要用上。", strict: "Strict：綠黃要用上、紅色的字元不能再用，而且必須是成立的等式才能送出。" }[mode]}</p>
+    <p class="note ptip">${{ free: "Free：沒有限制，任何 9 格都能送出。", locked: "Locked：每一排都要符合前面所有的提示，綠色會自動填好。", strict: "Strict：要符合前面所有的提示，綠色會自動填好，而且必須是成立的等式才能送出。" }[mode]}</p>
     <div class="pactions">
       ${next ? `<button type="button" class="tb primary" data-n="${next}">${states[next] === "half" ? "繼續" : "開始"} 第 ${next} 題</button>` : `<span class="note">全部做完了！</span>`}
       <span class="jump"><label for="jumpIn">跳到第</label><input id="jumpIn" type="number" inputmode="numeric" min="1" max="${N}" placeholder="${next || 1}"><span>題</span><button type="button" class="tb" id="jumpGo">開始</button></span>
