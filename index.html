@@ -196,6 +196,18 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .rtab.on{background:var(--accent);color:var(--accent-ink)}
 .inapp{display:flex;flex-direction:column;gap:6px;background:var(--key);border:1px solid var(--accent);border-radius:10px;padding:10px 12px;font-size:.9rem;line-height:1.6}
 .inapp p{margin:0}
+/* sign-in gate: covers the whole game until the player is signed in */
+.gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;
+  padding:max(24px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow-y:auto;overscroll-behavior:contain}
+.gbox{width:100%;max-width:420px;margin:auto 0;display:flex;flex-direction:column;gap:14px;text-align:center}
+.gbox h1{justify-content:center;font-size:2.1rem}
+.gdemo{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;max-width:300px;margin:0 auto;width:100%}
+.gdemo span{aspect-ratio:1;display:grid;place-items:center;border-radius:6px;color:#fff;font-family:var(--f-tile);font-weight:700;font-size:1.05rem}
+.gcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:left}
+.gcard>.tb.big{width:100%;padding:12px;font-size:1rem;font-weight:700;text-align:center}
+.gcard .note{text-align:center}
+.grules{text-align:left;font-size:.88rem;line-height:1.65}
+.grules ul{margin:0;padding-left:1.2em}
 .inapp a.tb{text-decoration:none;display:inline-block;border-radius:8px;font-weight:700}
 .urlbox{font-family:var(--f-tile);font-size:.78rem;color:var(--muted);overflow-wrap:anywhere;user-select:all}
 .note.small{font-size:.8rem;margin:0}
@@ -265,6 +277,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 
 <script>try{if(localStorage.getItem("look")==="dark")document.documentElement.setAttribute("data-look","dark")}catch(e){}</script>
 
+<div class="gate" id="gate">
+  <div class="gbox">
+    <h1>Ninequal</h1>
+    <div class="gdemo" aria-hidden="true"><span style="background:var(--g)">1</span><span style="background:var(--y)">2</span><span style="background:var(--r)">+</span><span style="background:var(--g)">3</span><span style="background:var(--y)">4</span><span style="background:var(--g)">=</span><span style="background:var(--r)">4</span><span style="background:var(--g)">6</span><span style="background:var(--y)">9</span></div>
+    <p class="note">9 格等式猜謎，6 次機會猜出答案。</p>
+    <div class="gcard" id="gateCard"><p class="note">載入中…</p></div>
+    <button type="button" class="tb" id="gateRulesBtn">Rule</button>
+    <div class="gcard grules" id="gateRules" hidden></div>
+  </div>
+</div>
 <div class="wrap">
   <header>
     <h1>Ninequal <small>9 CELLS · 6 TRIES</small></h1>
@@ -1023,6 +1045,7 @@ function buildKeys() {
   ["6", "7", "8", "9", "0"].forEach(digit); mkKey(grid, "Enter", "Enter", "wide enter");
 }
 document.addEventListener("keydown", e => {
+  if (!$("gate").hidden) return;
   if ((e.target.tagName === "INPUT" && !["checkbox", "radio"].includes(e.target.type)) || e.metaKey || e.ctrlKey || e.altKey) return;
   let k = e.key;
   if (k === "x" || k === "X") k = "*";
@@ -1246,6 +1269,33 @@ const FB_CONFIG = {
 const FB_V = "10.12.2";
 let lbFail = false, lbKeep = false, fb = null, fdb = null, me = null, myName = "", lbDay = 0, synced = false;
 const loadScript = src => new Promise((ok, bad) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+/* ---------- sign-in gate: playing needs a Google account ---------- */
+let gateSyncing = false;
+function renderGate() {
+  const g = $("gate"), card = $("gateCard");
+  g.hidden = !!(me && !gateSyncing);
+  if (g.hidden) return;
+  card.innerHTML = "";
+  const note = t => { const p = document.createElement("p"); p.className = "note"; p.textContent = t; return p; };
+  if (!LB_ON) { card.append(note("要登入才能玩，請到網站版：")); const a = document.createElement("a"); a.className = "tb primary big"; a.style.textAlign = "center"; a.style.textDecoration = "none"; a.href = SITE; a.target = "_blank"; a.rel = "noopener"; a.textContent = "打開 Ninequal 網站"; card.append(a); return; }
+  if (lbFail) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "tb primary big"; b.textContent = "重新整理"; b.onclick = () => location.reload();
+    card.append(note("連不上伺服器，請確認網路後重新整理。"), b); return;
+  }
+  if (!fb || !authKnown) { card.append(note("載入中…")); return; }
+  if (gateSyncing) { card.append(note("登入成功，正在同步你的紀錄…")); return; }
+  card.append(note("要先用 Google 登入才能玩。紀錄會存在你的帳號裡，換手機、換瀏覽器登入同一個帳號都會在。"));
+  if (IN_APP) { card.append(inAppBox()); return; }
+  const b = document.createElement("button"); b.type = "button"; b.className = "tb primary big"; b.textContent = "Sign in with Google"; b.onclick = signIn;
+  const err = document.createElement("p"); err.className = "note err"; err.id = "gateErr"; err.hidden = true;
+  card.append(b, err);
+}
+let authKnown = false;
+$("gateRulesBtn").onclick = () => {
+  const r = $("gateRules");
+  if (!r.innerHTML) { r.innerHTML = $("rules").innerHTML; const h = r.querySelector("h2"); if (h) h.remove(); }
+  r.hidden = !r.hidden; $("gateRulesBtn").classList.toggle("on", !r.hidden);
+};
 async function initLB() {
   if (!LB_ON) return;
   $("btnRanks").hidden = false;
@@ -1255,27 +1305,28 @@ async function initLB() {
     fb = window.firebase; fb.initializeApp(FB_CONFIG); fdb = fb.firestore();
     fb.auth().getRedirectResult().catch(() => {});
     fb.auth().onAuthStateChanged(async u => {
-      me = u; synced = false;
+      me = u; synced = false; authKnown = true; gateSyncing = !!u; renderGate();
       if (u) {
         try { const d = await fdb.collection("users").doc(u.uid).get(); myName = (d.exists && d.data().name) || u.displayName || "玩家"; } catch (e) { myName = u.displayName || "玩家"; }
         // the Google name, kept privately so the site owner can tell accounts apart in the Firebase console (other players can't read it)
         try { await fdb.collection("users").doc(u.uid).collection("private").doc("google").set({ name: (u.displayName || "").slice(0, 100), at: fb.firestore.FieldValue.serverTimestamp() }); } catch (e) {}
-        await syncAll();
+        try { await syncAll(); } catch (e) {}
       }
+      gateSyncing = false; renderGate();
       renderAcct(); if (panelId === "ranks") renderRanks();
       if (panelId === "challenge") renderLobby();
       paintResultLB();
       if (u && pendingJoin) joinBattle(pendingJoin);
     });
   } catch (e) {
-    lbFail = true; renderAcct(); if (panelId === "ranks") renderRanks();
+    lbFail = true; renderGate(); renderAcct(); if (panelId === "ranks") renderRanks();
   }
 }
 function signIn() {
   const p = new fb.auth.GoogleAuthProvider();
   fb.auth().signInWithPopup(p).catch(e => {
     if (e && /popup|operation-not-supported/i.test(e.code || "")) fb.auth().signInWithRedirect(p);
-    else lbNote("登入失敗：" + ((e && e.message) || "請再試一次"));
+    else { const m = "登入失敗：" + ((e && e.message) || "請再試一次"); lbNote(m); const ge = $("gateErr"); if (ge) { ge.textContent = m; ge.hidden = false; } }
   });
 }
 function lbNote(t) { $("lbNote").textContent = t; $("lbNote").hidden = !t; }
@@ -2004,6 +2055,7 @@ function fromHash() {
 }
 window.addEventListener("hashchange", fromHash);
 if (!fromHash()) showPicker();
+renderGate();
 initLB();
 
 </script>
