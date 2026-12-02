@@ -281,7 +281,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
   <div class="gbox">
     <h1>Ninequal</h1>
     <div class="gdemo" aria-hidden="true"><span style="background:var(--g)">1</span><span style="background:var(--y)">2</span><span style="background:var(--r)">+</span><span style="background:var(--g)">3</span><span style="background:var(--y)">4</span><span style="background:var(--g)">=</span><span style="background:var(--r)">4</span><span style="background:var(--g)">6</span><span style="background:var(--y)">9</span></div>
-    <p class="note">9 格等式猜謎，6 次機會猜出答案。</p>
     <div class="gcard" id="gateCard"><p class="note">載入中…</p></div>
     <button type="button" class="tb" id="gateRulesBtn">Rule</button>
     <div class="gcard grules" id="gateRules" hidden></div>
@@ -1277,14 +1276,13 @@ function renderGate() {
   if (g.hidden) return;
   card.innerHTML = "";
   const note = t => { const p = document.createElement("p"); p.className = "note"; p.textContent = t; return p; };
-  if (!LB_ON) { card.append(note("要登入才能玩，請到網站版：")); const a = document.createElement("a"); a.className = "tb primary big"; a.style.textAlign = "center"; a.style.textDecoration = "none"; a.href = SITE; a.target = "_blank"; a.rel = "noopener"; a.textContent = "打開 Ninequal 網站"; card.append(a); return; }
+  if (!LB_ON) { const a = document.createElement("a"); a.className = "tb primary big"; a.style.textAlign = "center"; a.style.textDecoration = "none"; a.href = SITE; a.target = "_blank"; a.rel = "noopener"; a.textContent = "打開 Ninequal 網站"; card.append(a); return; }
   if (lbFail) {
     const b = document.createElement("button"); b.type = "button"; b.className = "tb primary big"; b.textContent = "重新整理"; b.onclick = () => location.reload();
     card.append(note("連不上伺服器，請確認網路後重新整理。"), b); return;
   }
   if (!fb || !authKnown) { card.append(note("載入中…")); return; }
   if (gateSyncing) { card.append(note("登入成功，正在同步你的紀錄…")); return; }
-  card.append(note("要先用 Google 登入才能玩。紀錄會存在你的帳號裡，換手機、換瀏覽器登入同一個帳號都會在。"));
   if (IN_APP) { card.append(inAppBox()); return; }
   const b = document.createElement("button"); b.type = "button"; b.className = "tb primary big"; b.textContent = "Sign in with Google"; b.onclick = signIn;
   const err = document.createElement("p"); err.className = "note err"; err.id = "gateErr"; err.hidden = true;
