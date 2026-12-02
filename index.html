@@ -198,15 +198,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .inapp p{margin:0}
 /* sign-in gate: covers the whole game until the player is signed in */
 .gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;
-  padding:max(24px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow-y:auto;overscroll-behavior:contain}
-.gbox{width:100%;max-width:420px;margin:auto 0;display:flex;flex-direction:column;gap:14px;text-align:center}
+  padding:max(24px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow:hidden;overscroll-behavior:none}
+.gbox{width:100%;max-width:420px;margin:auto 0;max-height:100%;min-height:0;display:flex;flex-direction:column;gap:14px;text-align:center}
 .gbox h1{justify-content:center;font-size:2.1rem}
 .gdemo{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;max-width:300px;margin:0 auto;width:100%}
 .gdemo span{aspect-ratio:1;display:grid;place-items:center;border-radius:6px;color:#fff;font-family:var(--f-tile);font-weight:700;font-size:1.05rem}
 .gcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:left}
 .gcard>.tb.big{width:100%;padding:12px;font-size:1rem;font-weight:700;text-align:center}
 .gcard .note{text-align:center}
-.grules{text-align:left;font-size:.88rem;line-height:1.65}
+.grules{text-align:left;font-size:.88rem;line-height:1.65;flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:block}
+.gbox>*:not(.grules){flex:0 0 auto}
 .grules ul{margin:0;padding-left:1.2em}
 .inapp a.tb{text-decoration:none;display:inline-block;border-radius:8px;font-weight:700}
 .urlbox{font-family:var(--f-tile);font-size:.78rem;color:var(--muted);overflow-wrap:anywhere;user-select:all}
