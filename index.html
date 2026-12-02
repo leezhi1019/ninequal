@@ -1123,6 +1123,8 @@ const SITE = (() => {
   } catch (e) {}
   return "https://claude.ai/artifact/EfUvCvFLr5aLLF7PTvEwqA";
 })();
+// links we hand out: from LINE they open straight in Safari / Chrome (LINE reads this flag; every other app ignores it)
+const SHARE = /claude\.ai/.test(SITE) ? SITE : SITE + "?openExternalBrowser=1";
 const hex = str => [...new TextEncoder().encode(str)].map(b => b.toString(16).padStart(2, "0")).join("");
 function unhex(h) {
   if (!h || h.length % 2) return "";
@@ -1164,7 +1166,7 @@ $("makeBtn").onclick = () => {
   const code = encode(s) + RULE_CH[r];
   out.textContent = code; $("makeOut").hidden = false;
   const name = $("makeName").value.trim(), msg = $("makeMsg").value.trim();
-  let link = SITE + "#q-" + code;
+  let link = SHARE + "#q-" + code;
   if (name || msg) link += "-" + hex(name) + (msg ? "-" + hex(msg) : "");
   $("makeLink").value = link;
   note.className = "note ok"; note.textContent = `合法！朋友會用 ${MODE_NAME[r]} 規則玩。把連結傳給他就能直接玩；或給他代碼，在「Battle」裡的代碼欄貼上。`;
@@ -1247,7 +1249,7 @@ const EMO = { g: "🟩", y: "🟨", r: "🟥" };
 function shareText() {
   const label = isBattle ? `對戰第 ${pNo} 回合` : custom ? `朋友題 ${MODE_NAME[friendRule]}` : isDaily ? `Daily #${pNo}` : `${MODE_NAME[mode]} · ${DIFF_NAME[diff]} #${pNo}`;
   const grid = guesses.map(x => x.res.map(c => EMO[c]).join("")).join("\n");
-  const link = custom ? SITE + "#q-" + encode(answer) + RULE_CH[friendRule] : SITE;
+  const link = custom ? SHARE + "#q-" + encode(answer) + RULE_CH[friendRule] : SHARE;
   return `Ninequal ${label} ${fin.w ? guesses.length : "X"}/6\n${grid}\n${link}`;
 }
 $("btnShare").onclick = () => {
@@ -1935,7 +1937,7 @@ function paintBattle() {
   const el = $("battle");
   if (!B.room) { el.innerHTML = `<div class="bcard"><p>${B.code ? "載入對戰中…（如果一直沒出現，可能是房間不存在）" : ""}</p><button type="button" class="tb" data-bact="leave">Back</button></div>`; applyLayout(); return; }
   const st = bState(); if (!st) return;
-  const room = B.room, link = SITE + "#b-" + B.code;
+  const room = B.room, link = SHARE + "#b-" + B.code;
   let h = `<div class="bhead">
       <div class="bp me"><span class="bn">${esc(st.myName || "你")}</span><span class="bs">${st.myW}</span></div>
       <div class="bmid"><b>${BEST_NAME[room.bestOf] || ""}</b><span>${MODE_NAME[room.rule] || ""} 規則</span><span class="bcode">房間 ${B.code}</span></div>
