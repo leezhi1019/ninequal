@@ -86,9 +86,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .dnav span{flex:1;text-align:center;font-variant-numeric:tabular-nums}
 .dnav .tb{padding:5px 10px;font-size:.84rem}
 .dnav .tb:disabled{opacity:.35;cursor:default}
-.gamebar{display:flex;justify-content:center;align-items:center;flex:1 1 auto;min-height:3.2em}
-@media (max-height:700px){.wrap,.main{gap:9px}.wrap{padding-block:10px 8px}.gamebar{min-height:0}.timer{font-size:clamp(1.7rem,5.2vh,2.4rem)}.status{min-height:1.8em}}
-.timer{font-family:var(--f-tile);font-weight:700;font-size:clamp(2.1rem,10vw,2.9rem);line-height:1;font-variant-numeric:tabular-nums;color:var(--muted);display:inline-flex;align-items:center;gap:12px;letter-spacing:.02em}
+.gamebar{display:flex;justify-content:center;align-items:center;flex:1 1 auto;min-height:2.4em}
+@media (max-height:700px){.wrap,.main{gap:9px}.wrap{padding-block:10px 8px}.gamebar{min-height:0}.timer{font-size:clamp(1.5rem,4.4vh,1.9rem)}.status{min-height:1.8em}}
+.timer{font-family:var(--f-tile);font-weight:700;font-size:clamp(1.6rem,7vw,2.1rem);line-height:1;font-variant-numeric:tabular-nums;color:var(--muted);display:inline-flex;align-items:center;gap:12px;letter-spacing:.02em}
 .timer::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--line)}
 .timer.run{color:var(--ink)} .timer.run::before{background:var(--g)}
 .timer.pause{color:var(--y)} .timer.pause::before{background:var(--y)}
@@ -310,7 +310,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       <button class="tb" id="btnStats" type="button">Stats</button>
       <button class="tb" id="btnRanks" type="button" hidden>Ranks</button>
       <button class="tb" id="btnLook" type="button" aria-pressed="false">Dark</button>
-      <button class="tb primary" id="btnPick" type="button" hidden>Puzzles</button>
     </div>
   </header>
   <nav class="modes" aria-label="難度">
@@ -993,7 +992,6 @@ function applyLayout() {
   $("result").hidden = !game || !done;
   $("from").hidden = !game || (!curFrom[0] && !curFrom[1]);
   $("keys").hidden = !((game && !done) || panelId === "maker" || bSet);
-  $("btnPick").hidden = view !== "game";
   paintKeys(); queueFit(); setTimeout(queueFit, 350);
   const lk = `${panelOpen}|${panelId}|${view}`; if (lk !== lastLayout) { lastLayout = lk; $("main").scrollTop = 0; }
 }
@@ -1149,7 +1147,6 @@ document.querySelectorAll(".mode").forEach(b => b.onclick = () => {
   mode = b.dataset.mode; store.set("mode3", mode);
   $("codeNote").hidden = true; showPicker();
 });
-$("btnPick").onclick = () => { $("codeNote").hidden = true; showPicker(); };
 
 function startFriend(s, r = "free", name = "", msg = "") {
   setPanel(null);
@@ -1263,7 +1260,7 @@ $("btnShare").onclick = () => {
 let cdTimer = null;
 function msToTaipeiMidnight() { const off = 8 * 3600e3, now = Date.now(); return (Math.floor((now + off) / 864e5) + 1) * 864e5 - off - now; }
 function tickCountdown() {
-  if (pNo !== todayNo()) { $("countdown").innerHTML = "新的 Daily 已經出來了，按「Puzzles」去玩。"; clearInterval(cdTimer); return; }
+  if (pNo !== todayNo()) { $("countdown").innerHTML = "新的 Daily 已經出來了，按上方的「Daily」去玩。"; clearInterval(cdTimer); return; }
   const t = Math.floor(msToTaipeiMidnight() / 1000), p = v => String(v).padStart(2, "0");
   $("countdown").innerHTML = `下一題 Daily 還有 <b>${p(Math.floor(t / 3600))}:${p(Math.floor((t % 3600) / 60))}:${p(t % 60)}</b>`;
 }
