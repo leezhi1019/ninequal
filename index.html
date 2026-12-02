@@ -161,7 +161,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .setting input{margin-top:.35em;accent-color:var(--accent)}
 .result{display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
 .countdown{font-size:.9rem;color:var(--muted)} .countdown b{font-family:var(--f-tile);color:var(--ink);font-size:1.1rem;font-variant-numeric:tabular-nums}
-.sharetext{margin:0;font-family:var(--f-tile);font-size:.85rem;line-height:1.3;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;user-select:all;white-space:pre;max-width:100%;overflow-x:auto}
+.sharetext{margin:0;font-family:var(--f-tile);font-size:.85rem;line-height:1.3;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;user-select:all;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
 .stattable{overflow-x:auto}
 .stattable table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.9rem}
 .stattable th,.stattable td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}
@@ -1267,7 +1267,10 @@ function tickCountdown() {
   $("countdown").innerHTML = `下一題 Daily 還有 <b>${p(Math.floor(t / 3600))}:${p(Math.floor((t % 3600) / 60))}:${p(t % 60)}</b>`;
 }
 function showResult(on) {
-  $("shareText").hidden = true; $("shareNote").hidden = true;
+  // the finished result shows the shareable text right away; Share copies it
+  $("shareNote").hidden = true;
+  if (on) $("shareText").textContent = shareText();
+  $("shareText").hidden = !on;
   clearInterval(cdTimer); cdTimer = null;
   const cd = on && isDaily && pNo === todayNo();
   $("countdown").hidden = !cd;
