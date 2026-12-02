@@ -52,6 +52,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .main{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;scrollbar-width:none;margin:0 -4px;padding:0 4px}
 .main::-webkit-scrollbar{display:none}
 .main>*{flex-shrink:0}
+.main>.status{flex-grow:1} /* spare height goes around the status line, between the board and the keypad */
 .board{margin-inline:auto}
 .tile{font-size:var(--tf,clamp(1rem,5vw,1.55rem))!important}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -83,17 +84,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .tile.g{background:var(--g)} .tile.y{background:var(--y)} .tile.r{background:var(--r)}
 @keyframes flip{0%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
 .dnav{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.9rem;font-weight:700}
-.dnav span{flex:1;text-align:center;font-variant-numeric:tabular-nums}
+.dnav .dmid{flex:1;min-width:0;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;text-align:center;font-variant-numeric:tabular-nums}
+.dnav .tb.ghost{visibility:hidden}
 .dnav .tb{padding:5px 10px;font-size:.84rem}
 .dnav .tb:disabled{opacity:.35;cursor:default}
-.gamebar{display:flex;justify-content:center;align-items:center;flex:1 1 auto;min-height:2.4em}
-@media (max-height:700px){.wrap,.main{gap:9px}.wrap{padding-block:10px 8px}.gamebar{min-height:0}.timer{font-size:clamp(1.5rem,4.4vh,1.9rem)}.status{min-height:1.8em}}
-.timer{font-family:var(--f-tile);font-weight:700;font-size:clamp(1.6rem,7vw,2.1rem);line-height:1;font-variant-numeric:tabular-nums;color:var(--muted);display:inline-flex;align-items:center;gap:12px;letter-spacing:.02em}
-.timer::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--line)}
+@media (max-height:700px){.wrap,.main{gap:9px}.wrap{padding-block:10px 8px}.status{min-height:1.5em}}
+.timer{font-family:var(--f-tile);font-weight:700;font-size:.95rem;line-height:1;font-variant-numeric:tabular-nums;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.timer::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--line)}
 .timer.run{color:var(--ink)} .timer.run::before{background:var(--g)}
 .timer.pause{color:var(--y)} .timer.pause::before{background:var(--y)}
 .timer.done{color:var(--accent)} .timer.done::before{background:var(--accent)}
-.status{min-height:2.6em;display:flex;align-items:center;justify-content:center;text-align:center;
+.status{min-height:1.7em;display:flex;align-items:center;justify-content:center;text-align:center;
   font-size:.95rem;color:var(--muted);gap:8px;flex-wrap:wrap}
 .status.err{color:var(--r);font-weight:500}
 .status.win{color:var(--g);font-weight:700}
@@ -439,12 +440,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
   <div class="from" id="from" hidden><div class="fromname" id="fromName"></div><div class="frommsg" id="fromMsg"></div></div>
   <div class="dnav" id="dnav" hidden>
     <button type="button" class="tb" id="dPrev">‹ Prev</button>
-    <span id="dLabel"></span>
+    <div class="dmid"><span id="dLabel"></span><span class="timer" id="timer" aria-label="計時">0:00</span></div>
     <button type="button" class="tb" id="dNext">Next ›</button>
   </div>
   <div class="board" id="board" aria-label="猜題區"></div>
   <div class="status" id="status" role="status" aria-live="polite">填滿 9 格後送出</div>
-  <div class="gamebar" id="gamebar" hidden><span class="timer" id="timer" aria-label="計時">0:00</span></div>
 
   <div class="result" id="result" hidden>
     <div class="countdown" id="countdown" hidden></div>
@@ -676,10 +676,9 @@ const rule = () => (isBattle ? (B.room && B.room.rule) || "free" : custom ? frie
 const RULE_TIP = { free: "", locked: " · 要符合所有提示", strict: " · 要符合所有提示、必須是成立的等式", daily: " · 必須是成立的等式" };
 function baseStatus() {
   const tag = RULE_TIP[rule()];
-  if (isBattle) return `對戰 · 第 ${pNo} 回合 · ${MODE_NAME[rule()]}` + tag;
-  if (custom) return `朋友出的題目 · ${MODE_NAME[friendRule]}` + tag;
-  if (isDaily) return `Daily #${pNo} · ${dailyDate(pNo)}` + tag;
-  return `${MODE_NAME[mode]} · ${DIFF_NAME[diff]} #${pNo}` + tag;
+  // the puzzle's name sits in the top row now; here only the rule reminder (friend puzzles and battles also name the rule)
+  if (isBattle || custom) return MODE_NAME[rule()] + " 規則" + tag;
+  return tag ? MODE_NAME[rule()] + tag : "";
 }
 function setStatus(html, cls = "") { statusEl.className = "status " + cls; statusEl.innerHTML = html; }
 
@@ -945,15 +944,15 @@ function fitBoard() {
   }
   if (board.hidden) return;
   // add up everything else in the middle area directly (no relying on the current overflow), then give the board what is left
-  const gap = parseFloat(getComputedStyle(main).rowGap) || 0, bar = $("gamebar");
+  const gap = parseFloat(getComputedStyle(main).rowGap) || 0;
   let used = 0, n = 0;
-  bar.style.flex = "none"; // measure the timer bar at its natural height, not stretched into spare space
+  const stEl = $("status"); stEl.style.flexGrow = "0"; // measure the status line at its natural height
   for (const el of main.children) {
     if (el === board || el.hidden || !el.offsetParent) continue;
     n++;
     used += el.getBoundingClientRect().height;
   }
-  bar.style.flex = "";
+  stEl.style.flexGrow = "";
   const avail = main.clientHeight - Math.ceil(used) - gap * n - 2;
   const full = Math.floor((main.clientWidth - 8 - 46) / 9);    // tile size at full width (row: 8 gaps of 5px + 3px padding each side)
   const t = Math.max(20, Math.min(full, Math.floor((avail - 51) / 6))); // board height = 6 rows of (tile + 6) + 5 gaps of 3px
@@ -976,11 +975,14 @@ function applyLayout() {
   $("picker").hidden = panelOpen || view !== "picker";
   $("battle").hidden = panelOpen || view !== "battle";
   const bSet = !panelOpen && view === "battle" && (bState() || {}).phase === "set";
-  $("board").hidden = !game; $("status").hidden = !game; $("gamebar").hidden = !game; paintTimer();
-  $("dnav").hidden = !(game && !custom && !isBattle);
+  $("board").hidden = !game; $("status").hidden = !game; paintTimer();
+  $("dnav").hidden = !game;
+  $("dPrev").classList.toggle("ghost", custom || isBattle); $("dNext").classList.toggle("ghost", custom || isBattle);
+  if (game && isBattle) $("dLabel").textContent = `Round ${pNo}`;
+  else if (game && custom) $("dLabel").textContent = "朋友的題目";
   if (game && isDaily) {
     const t = todayNo(), d = dailyDate(pNo);
-    $("dLabel").textContent = `Daily #${pNo} · ${+d.slice(5, 7)}/${+d.slice(8)}${pNo === t ? "（今天）" : ""}`;
+    $("dLabel").textContent = `Daily #${pNo} · ${+d.slice(5, 7)}/${+d.slice(8)}`;
     $("dPrev").textContent = "‹ Prev"; $("dNext").textContent = "Next ›";
     $("dPrev").disabled = pNo <= 1; $("dNext").disabled = pNo >= t;
   } else if (game && !custom && !isBattle) {
