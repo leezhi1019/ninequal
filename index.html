@@ -342,6 +342,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .bfoot{justify-content:center}
 .rcats{grid-template-columns:repeat(4,1fr)}
 .rchips{display:flex;flex-direction:column;gap:8px}
+.lbin{display:contents}
 .crow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .crow.cgrid{display:grid;grid-template-columns:repeat(4,1fr)}
 .cgrid .rchip{padding:6px 4px;white-space:nowrap}
@@ -574,8 +575,8 @@ try{if(/claude|anthropic/i.test(location.hostname)||/preview/.test(location.hash
       <button class="tb primary" id="btnNext" type="button" hidden>Next →</button>
       <button class="tb" id="btnShare" type="button">Share</button>
       <button class="tb" id="btnStats2" type="button">Stats</button>
+      <span id="resultLB" class="lbin" hidden></span>
     </div>
-    <div class="inrow" id="resultLB" hidden></div>
     <div class="note err" id="syncNote" hidden></div>
     <pre class="sharetext" id="shareText" hidden></pre>
     <div class="note" id="shareNote" hidden></div>
@@ -1464,13 +1465,13 @@ $("btnShare").onclick = () => {
 /* ---------- result box + daily countdown ---------- */
 let cdTimer = null;
 function msToTaipeiMidnight() { const off = 8 * 3600e3, now = Date.now(); return (Math.floor((now + off) / 864e5) + 1) * 864e5 - off - now; }
-// the Daily countdown rides along in the status line under the board ("Solved in 3 guesses! · Next in 07:12:03")
+// after today's Daily, the greyed-out Next button in the top row counts down to the next one
 let cdBase = "";
 function tickCountdown() {
   if (view !== "game" || !isDaily || !done) { clearInterval(cdTimer); cdTimer = null; return; }
-  if (pNo !== todayNo()) { statusEl.innerHTML = cdBase + ` <span class="countdown">· A new Daily is out</span>`; clearInterval(cdTimer); cdTimer = null; return; }
+  if (pNo !== todayNo()) { $("dNext").textContent = "Next ›"; clearInterval(cdTimer); cdTimer = null; return; }
   const t = Math.floor(msToTaipeiMidnight() / 1000), p = v => String(v).padStart(2, "0");
-  statusEl.innerHTML = cdBase + ` <span class="countdown">· Next in <b>${p(Math.floor(t / 3600))}:${p(Math.floor((t % 3600) / 60))}:${p(t % 60)}</b></span>`;
+  $("dNext").textContent = `${p(Math.floor(t / 3600))}:${p(Math.floor((t % 3600) / 60))}:${p(t % 60)}`; // time until the next Daily
 }
 function showResult(on) {
   // the finished result shows the shareable text right away; Share copies it
@@ -2029,9 +2030,9 @@ function paintResultLB() {
   el.hidden = !(LB_ON && fb && done && isDaily);
   if (el.hidden) return;
   if (!me) {
-    const b = document.createElement("button"); b.type = "button"; b.className = "tb"; b.textContent = "Sign in to join Ranks"; b.onclick = () => (IN_APP ? setPanel("ranks") : signIn()); el.appendChild(b);
+    const b = document.createElement("button"); b.type = "button"; b.className = "tb"; b.textContent = "Sign in"; b.onclick = () => (IN_APP ? setPanel("ranks") : signIn()); el.appendChild(b);
   } else {
-    const b = document.createElement("button"); b.type = "button"; b.className = "tb"; b.textContent = `Daily #${pNo} ranks`;
+    const b = document.createElement("button"); b.type = "button"; b.className = "tb"; b.textContent = "Ranks";
     b.onclick = () => { lbBoard = "daily"; lbDay = pNo; lbKeep = true; setPanel("ranks"); }; el.appendChild(b);
   }
 }
