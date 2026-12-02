@@ -204,7 +204,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .gdemo{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;max-width:300px;margin:0 auto;width:100%}
 .gdemo span{aspect-ratio:1;display:grid;place-items:center;border-radius:6px;color:#fff;font-family:var(--f-tile);font-weight:700;font-size:1.05rem}
 .gcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:left}
-.gcard>.tb.big{width:100%;padding:12px;font-size:1rem;font-weight:700;text-align:center}
+.gcard>.tb.big{width:100%;box-sizing:border-box;display:block;padding:12px;font-size:1rem;font-weight:700;text-align:center}
 .gcard .note{text-align:center}
 .grules{text-align:left;font-size:.88rem;line-height:1.65;flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:block}
 .gbox>*:not(.grules){flex:0 0 auto}
