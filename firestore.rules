@@ -64,7 +64,7 @@ service cloud.firestore {
         && request.resource.data.host == request.auth.uid && request.resource.data.guest == null
         && request.resource.data.hostName is string && request.resource.data.hostName.size() <= 40
         && request.resource.data.bestOf in [3, 5, 7]
-        && request.resource.data.rule in ['free', 'locked', 'strict']
+        && request.resource.data.rule in ['free', 'locked', 'strict', 'daily']
         && request.resource.data.at == request.time;
       // the only change allowed: an empty seat taken by someone else
       allow update: if request.auth != null && resource.data.guest == null
@@ -91,6 +91,21 @@ service cloud.firestore {
           && request.resource.data.w is bool
           && request.resource.data.ms is int && request.resource.data.ms >= 0 && request.resource.data.ms <= 99999999;
       }
+    }
+
+    // puzzles/{code}: a friend puzzle made in Create, opened by its 6-character code or link. Anyone signed in can read; written once, never changed.
+    match /puzzles/{code} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && code.matches('^[A-Z0-9]{6}$')
+        && request.resource.data.keys().hasOnly(['eq', 'rule', 'name', 'msg', 'by', 'at'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.eq is string && request.resource.data.eq.size() == 9
+        && request.resource.data.rule in ['free', 'locked', 'strict', 'daily']
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 20
+        && request.resource.data.msg is string && request.resource.data.msg.size() > 0 && request.resource.data.msg.size() <= 60
+        && request.resource.data.at == request.time;
+      allow update, delete: if false;
     }
 
     // daily/{day}/scores/{uid}: one score per player per Daily puzzle

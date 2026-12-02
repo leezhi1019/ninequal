@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Ninequal</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="apple-mobile-web-app-title" content="Ninequal">
+<meta name="theme-color" content="#F6EEE3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
@@ -45,24 +49,48 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
   -webkit-mask-size:260px 270px,100% 100%;mask-size:260px 270px,100% 100%;-webkit-mask-repeat:repeat,no-repeat;mask-repeat:repeat,no-repeat}
 .wrap{position:relative;z-index:0}
 .board .tile:not(.g):not(.y):not(.r):not(.cur){box-shadow:0 1px 0 rgba(0,0,0,.04)}
-.wrap{max-width:520px;margin:0 auto;padding-block:14px 12px;
+html.preview,html.preview body{overflow:auto;height:auto;min-height:100%}
+html.preview body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 10px 30px}
+.pvindex{display:flex;flex-direction:column;gap:4px;max-width:640px;width:100%}
+.pvrow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;font-size:.76rem;color:var(--muted)}
+.pvrow b{min-width:52px;text-align:right;margin-right:4px;color:var(--ink)}
+.pvrow .tb{padding:2px 8px;font-size:.74rem}
+/* one fixed design height: the screen of a phone with Safari's toolbar showing (402×715). A taller screen
+   doesn't stretch the layout, it just gets even margins above and below; a shorter one squeezes the board. */
+:root{--W:min(100vw,520px);--H:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));--D:min(var(--H),calc(var(--W) * 1.7786))}
+@supports (height:100dvh){:root{--H:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}}
+html.preview{--vw:calc(var(--pw,402px) / 100);--W:var(--pw,402px);--H:var(--ph,715px)}
+html.preview .gate{position:absolute;inset:0;border-radius:26px;padding:24px 16px 20px}
+html.preview .wrap{width:402px;max-width:100%;height:var(--ph,715px);flex:0 0 auto;border:1px solid var(--line);border-radius:26px;box-shadow:0 12px 40px rgba(60,40,20,.18);background:var(--bg)}
+.pvbar{display:flex;align-items:center;gap:10px;font-size:.82rem;color:var(--muted);flex-wrap:wrap;justify-content:center}
+.pvbar .tb{padding:4px 10px;font-size:.8rem}
+.pvdemo{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:.8rem;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:8px}
+.pvdemo .tb{padding:3px 8px;font-size:.78rem}
+.wrap{max-width:520px;margin:0 auto;padding-block:calc(14px + (var(--H) - var(--D)) / 2) calc(12px + (var(--H) - var(--D)) / 2);
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   display:flex;flex-direction:column;gap:14px;height:100%;min-height:0;overflow:hidden;box-sizing:border-box}
 /* the page itself never scrolls: header, tabs and keypad stay put; only this middle area can scroll when its content is long */
 .main{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;scrollbar-width:none;margin:0 -4px;padding:0 4px}
 .main::-webkit-scrollbar{display:none}
 .main>*{flex-shrink:0}
-.main>.status{flex-grow:1} /* spare height goes around the status line, between the board and the keypad */
+
 .board{margin-inline:auto}
-.tile{font-size:var(--tf,clamp(1rem,5vw,1.55rem))!important}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1{font-family:var(--f-display);font-size:1.6rem;margin:0;letter-spacing:.01em;display:flex;align-items:baseline;gap:.45em}
+.tile{font-size:var(--tf,clamp(1rem,calc(var(--vw,1vw) * 5),1.55rem))!important}
+header{display:flex;flex-direction:column;align-items:center;gap:10px}
+header .tools{width:100%;justify-content:center}
+header .tools{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:480px}
+header .tools .tb{max-width:none;padding:6px 0;text-align:center}
+h1{font-family:var(--f-display);font-size:1.6rem;margin:0;letter-spacing:.01em;text-align:center}
+.titlebar{position:relative;width:100%;display:flex;justify-content:center;align-items:center}
+.lookbtn{position:absolute;right:0;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:1.05rem;line-height:1;display:grid;place-items:center;padding:0}
 h1 small{font-family:var(--f-tile);font-size:.72rem;color:var(--muted);font-weight:500;letter-spacing:.06em}
 .tools{display:flex;gap:6px;flex-wrap:wrap}
 .modes{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px}
 .mode{background:transparent;color:var(--muted);font-family:var(--f-display);font-weight:700;font-size:.92rem;letter-spacing:.04em;padding:7px 0;border-radius:7px}
 #codeIn{text-transform:uppercase;letter-spacing:.12em}
+#codeIn::placeholder,#bCodeIn::placeholder{text-transform:none;letter-spacing:normal}
 .mode.on{background:var(--accent);color:var(--accent-ink)}
+#subnav{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .mode[data-mode="daily"]:not(.on){color:var(--accent)}
 button{font:inherit;cursor:pointer;border:0;border-radius:8px}
 button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -75,22 +103,26 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 @keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 .tile{aspect-ratio:1;max-width:100%;display:grid;place-items:center;background:var(--surface);
   border:2px solid var(--line);border-radius:7px;font-family:var(--f-tile);font-weight:700;
-  font-size:clamp(1rem,5vw,1.55rem);color:var(--ink);box-sizing:border-box;user-select:none;transition:transform .12s}
+  font-size:clamp(1rem,calc(var(--vw,1vw) * 5),1.55rem);color:var(--ink);box-sizing:border-box;user-select:none;transition:transform .12s}
 .tile.filled{border-color:var(--muted);transform:scale(1.04)}
+.tile{line-height:1;min-height:0;overflow:hidden} /* a typed character never makes a cell taller than wide */
+#makeRow .tile,#bRow .tile{font-size:clamp(.95rem,calc(var(--vw,1vw) * 4.4),1.3rem)}
 .tile.lock{background:color-mix(in srgb,var(--g) 18%,var(--surface));border-color:var(--g);color:var(--g)}
 .tile.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
 .tile.pick{cursor:pointer}
 .tile.g,.tile.y,.tile.r{color:var(--on-state);border-color:transparent;animation:flip .4s both}
 .tile.g{background:var(--g)} .tile.y{background:var(--y)} .tile.r{background:var(--r)}
 @keyframes flip{0%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-12px)}70%{transform:translateY(2px)}}
 .dnav{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.9rem;font-weight:700}
 .dnav .dmid{flex:1;min-width:0;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;text-align:center;font-variant-numeric:tabular-nums}
 .dnav .tb.ghost{visibility:hidden}
 .dnav .tb{padding:5px 10px;font-size:.84rem}
 .dnav .tb:disabled{opacity:.35;cursor:default}
 @media (max-height:700px){.wrap,.main{gap:9px}.wrap{padding-block:10px 8px}.status{min-height:1.5em}}
-.timer{font-family:var(--f-tile);font-weight:700;font-size:.95rem;line-height:1;font-variant-numeric:tabular-nums;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
-.timer::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--line)}
+.gamebar{display:flex;justify-content:center;align-items:center;flex:1 0 auto;min-height:2.6em} /* the big clock between the board and the keypad; takes the spare height */
+.timer{font-family:var(--f-tile);font-weight:700;font-size:clamp(1.6rem,calc(var(--vw,1vw) * 7),2.1rem);line-height:1;font-variant-numeric:tabular-nums;color:var(--muted);display:inline-flex;align-items:center;gap:10px}
+.timer::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--line)}
 .timer.run{color:var(--ink)} .timer.run::before{background:var(--g)}
 .timer.pause{color:var(--y)} .timer.pause::before{background:var(--y)}
 .timer.done{color:var(--accent)} .timer.done::before{background:var(--accent)}
@@ -102,10 +134,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .keys{display:flex;flex-direction:column;gap:6px;margin-top:auto;flex:0 0 auto}
 /* keypad: 3 rows of 6 big keys (digits left, operators right) */
 .kgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-.key{background:var(--key);color:var(--ink);font-family:var(--f-tile);font-weight:700;font-size:clamp(1.25rem,5.6vw,1.5rem);
-  height:clamp(52px,7.2vh,64px);min-width:0;padding:0;display:grid;place-items:center;border-radius:10px}
-.key.wide{font-family:var(--f-body);font-size:clamp(.82rem,3.7vw,1.05rem);font-weight:700}
-.key.nav{font-size:clamp(1.2rem,5.2vw,1.45rem)}
+.key{background:var(--key);color:var(--ink);font-family:var(--f-tile);font-weight:700;font-size:clamp(1.25rem,calc(var(--vw,1vw) * 5.6),1.5rem);
+  height:clamp(52px,calc(var(--D) * .072),64px);min-width:0;padding:0;display:grid;place-items:center;border-radius:10px}
+.key.wide{font-family:var(--f-body);font-size:clamp(.82rem,calc(var(--vw,1vw) * 3.7),1.05rem);font-weight:700}
+.key.nav{font-size:clamp(1.2rem,calc(var(--vw,1vw) * 5.2),1.45rem)}
 .key.clr{color:var(--r)}
 .key.op{color:var(--accent)}
 .key.enter{background:var(--accent);color:var(--accent-ink)}
@@ -129,14 +161,27 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .share{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:10px}
 .shrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .shrow input{flex:1 1 160px;font-family:var(--f-tile);font-size:.8rem}
+.mkout{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center}
+.mkout .codeout{font-size:1.15rem;letter-spacing:.08em;min-width:0}
+.mkout .tb{padding:6px 10px;font-size:.84rem}
+.fields input.need{border-color:var(--r);box-shadow:0 0 0 2px color-mix(in srgb,var(--r) 25%,transparent)}
+.fields input.need::placeholder{color:var(--r)}
 .shlabel{font-size:.8rem;font-weight:700;color:var(--muted);width:2.5em}
-.from{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}
-.fromname{font-family:var(--f-display);font-weight:700;color:var(--accent)}
-.frommsg{font-size:.95rem;line-height:1.6;overflow-wrap:anywhere}
+.from{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:9px;padding:5px 12px;display:flex;align-items:baseline;gap:10px;min-width:0}
+.fromname{font-family:var(--f-display);font-weight:700;color:var(--accent);font-size:.86rem;white-space:nowrap;flex:0 1 auto;max-width:60%;overflow:hidden;text-overflow:ellipsis} /* a long name gets "…" too; the popup shows it whole */
+.msgbox .fromname{max-width:none}
+.fromrule{margin-left:auto;flex:0 0 auto;font-size:.76rem;font-weight:700;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:1px 8px;align-self:center}
+.frommsg{font-size:.88rem;line-height:1.35;min-width:0;flex:1 1 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} /* one compact line so the board keeps its size */
+.from{cursor:pointer}
+.msgpop{position:absolute;inset:0;z-index:40;background:rgba(40,28,20,.35);display:flex;align-items:center;justify-content:center;padding:24px}
+.msgbox{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:16px 18px;max-width:340px;width:100%;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 40px rgba(40,28,20,.25)}
+.msgbox .fromname{white-space:normal}
+.msgbox p{margin:0;font-size:1rem;line-height:1.6;overflow-wrap:anywhere}
+.msgbox .tb{align-self:flex-end;padding:6px 18px}
 .tile{position:relative}
 .board{gap:3px}
-.board .row{grid-template-columns:repeat(9,minmax(0,1fr));padding:3px;border-radius:10px;box-shadow:0 0 0 2px transparent;transition:box-shadow .15s}
-.board .row.ok{box-shadow:0 0 0 2px var(--g)} .board .row.no{box-shadow:0 0 0 2px var(--r)}
+.board .row,#makeRow,#bRow{grid-template-columns:repeat(9,minmax(0,1fr));padding:3px;border-radius:10px;box-shadow:0 0 0 2px transparent;transition:box-shadow .15s}
+.board .row.ok,#makeRow.ok,#bRow.ok{box-shadow:0 0 0 2px var(--g)} .board .row.no,#makeRow.no,#bRow.no{box-shadow:0 0 0 2px var(--r)}
 .mark{display:none;place-items:center;font-weight:700;font-size:1.05rem;line-height:1}
 .board .mark{display:none}
 .okm{color:var(--g);font-weight:700} .nom{color:var(--r);font-weight:700}
@@ -152,7 +197,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .rulepick input{accent-color:var(--accent)}
 .seg{display:flex;align-items:center;gap:12px}
 .seg .slab{font-family:var(--f-display);font-weight:700;color:var(--muted);font-size:.9rem}
-.seg .sopts{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px}
+.seg .sopts{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px}
 .seg label{display:block;text-align:center;cursor:pointer;color:var(--muted);font-family:var(--f-display);font-weight:700;font-size:.88rem;padding:7px 4px;border-radius:7px}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg label.on{background:var(--accent);color:var(--accent-ink)}
@@ -160,15 +205,18 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .setting.locked{opacity:.55;cursor:not-allowed}
 .setting input{margin-top:.35em;accent-color:var(--accent)}
 .result{display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
-.countdown{font-size:.9rem;color:var(--muted)} .countdown b{font-family:var(--f-tile);color:var(--ink);font-size:1.1rem;font-variant-numeric:tabular-nums}
-.sharetext{margin:0;font-family:var(--f-tile);font-size:.85rem;line-height:1.3;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;user-select:all;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+.countdown{color:var(--muted);font-weight:500} .countdown b{font-family:var(--f-tile);color:var(--ink);font-variant-numeric:tabular-nums}
+.sharetext{margin:0;font-family:var(--f-tile);font-size:.74rem;line-height:1.2;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;user-select:all;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
 .stattable{overflow-x:auto}
 .stattable table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.9rem}
-.stattable th,.stattable td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}
-.stattable th:first-child,.stattable td:first-child{text-align:left}
+.stattable th,.stattable td{padding:4px 6px;text-align:center;border-bottom:1px solid var(--line)}
+.stattable th:first-child,.stattable td:first-child{text-align:center}
 .stattable th{font-size:.78rem;color:var(--muted);font-weight:700}
 .stattable tr.cur td{color:var(--accent);font-weight:700}
-.dist{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;font-family:var(--f-tile);font-size:.85rem}
+.stattable tbody tr{cursor:pointer}
+.skb{background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:999px;padding:2px 0;width:5.2em;text-align:center;font:inherit;font-weight:700;font-size:.86rem}
+.stattable tr.cur .skb{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.dist{display:grid;grid-template-columns:auto 1fr;gap:clamp(0px,calc(var(--D)*.004 - 1px),3px) 8px;align-items:center;font-family:var(--f-tile);font-size:.85rem}
 .bar{background:var(--key);color:var(--ink);border-radius:4px;padding:2px 6px;min-width:1.6em;text-align:right;box-sizing:border-box;font-weight:600}
 .bar.hi{background:var(--g);color:var(--on-state)}
 .picker{display:flex;flex-direction:column;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 14px 16px}
@@ -188,8 +236,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .pgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
 .pgrid.cal{grid-template-columns:repeat(7,1fr);gap:5px}
 .pgrid.fit .pk{aspect-ratio:auto;height:var(--pkh);padding-block:0}
-.pk{position:relative;aspect-ratio:1;min-width:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;font-family:var(--f-tile);font-weight:600;font-size:clamp(.62rem,2.6vw,.82rem);line-height:1}
-.cal .pk{font-size:clamp(.8rem,3.4vw,1rem);aspect-ratio:auto;padding-block:8px}
+.pk{position:relative;aspect-ratio:1;min-width:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;font-family:var(--f-tile);font-weight:600;font-size:clamp(.62rem,calc(var(--vw,1vw) * 2.6),.82rem);line-height:1}
+.cal .pk{font-size:clamp(.8rem,calc(var(--vw,1vw) * 3.4),1rem);aspect-ratio:auto;padding-block:8px}
 .pk i{font-style:normal;font-size:.68em;opacity:.85;font-weight:500}
 .pk.half{background:var(--y);color:var(--on-state);border-color:transparent}
 .pk.win{background:var(--g);color:var(--on-state);border-color:transparent}
@@ -202,11 +250,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .plegend span{display:inline-flex;align-items:center;gap:5px}
 .sw{width:11px;height:11px;border-radius:3px;display:inline-block}
 .sw.half{background:var(--y)} .sw.win{background:var(--g)} .sw.lose{background:var(--r)}
+#rules .acct{padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--line)}
 .acct{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.acct .who{font-weight:700;margin-right:auto}
+.acct .who{font-weight:700;margin-right:auto;line-height:1.2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct .who small{font-weight:400;color:var(--muted);font-size:.74rem}
 .acct input{flex:1 1 140px;min-width:0;font-family:var(--f-body);font-size:.95rem;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .rtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px}
 .rtab{background:transparent;color:var(--muted);font-weight:700;font-size:.86rem;padding:7px 4px;border-radius:7px}
+.rrtabs{grid-template-columns:repeat(5,1fr)}
 .rtab.on{background:var(--accent);color:var(--accent-ink)}
 .inapp{display:flex;flex-direction:column;gap:6px;background:var(--key);border:1px solid var(--accent);border-radius:10px;padding:10px 12px;font-size:.9rem;line-height:1.6}
 .inapp p{margin:0}
@@ -214,21 +265,45 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;
   padding:max(24px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow:hidden;overscroll-behavior:none}
 .gbox{width:100%;max-width:420px;margin:auto 0;max-height:100%;min-height:0;display:flex;flex-direction:column;gap:14px;text-align:center}
+.gicon{display:block;margin:0 auto;width:132px;height:132px;border-radius:30px;box-shadow:0 8px 24px rgba(60,40,20,.15)}
 .gbox h1{justify-content:center;font-size:2.1rem}
 .gdemo{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;max-width:300px;margin:0 auto;width:100%}
 .gdemo span{aspect-ratio:1;display:grid;place-items:center;border-radius:6px;color:#fff;font-family:var(--f-tile);font-weight:700;font-size:1.05rem}
 .gcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:left}
 .gcard>.tb.big{width:100%;box-sizing:border-box;display:block;padding:12px;font-size:1rem;font-weight:700;text-align:center}
 .gcard .note{text-align:center}
-.grules{text-align:left;font-size:.88rem;line-height:1.65;flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:block}
+.grules{text-align:left;font-size:.84rem;line-height:1.55;flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:block}
 .gbox>*:not(.grules){flex:0 0 auto}
 .grules ul{margin:0;padding-left:1.2em}
+.rulep{line-height:1.6;gap:8px}
+.rulep ul{display:flex;flex-direction:column;gap:6px}
+.rulep code{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:.88em;white-space:nowrap}
+.rchips2{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.86rem}
+.rchips2 span{display:inline-flex;align-items:center;gap:5px}
+.rchips2 .sw,.gtabs+div .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.gtabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:3px}
+.gtabs button{background:transparent;color:var(--muted);font-weight:700;font-size:.8rem;padding:5px 2px;border-radius:6px}
+.gtabs button.on{background:var(--accent);color:var(--accent-ink)}
 .inapp a.tb{text-decoration:none;display:inline-block;border-radius:8px;font-weight:700}
 .urlbox{font-family:var(--f-tile);font-size:.78rem;color:var(--muted);overflow-wrap:anywhere;user-select:all}
 .note.small{font-size:.8rem;margin:0}
 .blobby{display:flex;flex-direction:column;gap:10px}
 .bsum{font-weight:700;color:var(--accent)}
 .blist{display:flex;flex-direction:column;gap:6px}
+.bitem.made{cursor:pointer}
+.bitem.made .tb{flex:0 0 auto;padding:5px 10px;font-size:.8rem}
+.bitem.made .bi-l{min-width:0}
+.bitem.made small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#hTabs{margin-bottom:2px}
+.hdetail{display:flex;flex-direction:column;gap:10px}
+.minib{width:min(100%,300px);margin:0 auto}
+.minib .tile{font-size:.9rem!important;animation:none!important;border-radius:5px}
+.sfrom{cursor:default}
+.sres{display:flex;justify-content:center;align-items:center;gap:12px;font-size:.92rem;color:var(--muted);flex-wrap:wrap}
+.sres code{font-family:var(--f-tile);font-weight:700;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.sres .tb{padding:5px 16px}
+.hback{align-self:flex-start;padding:3px 12px;font-size:.84rem}
+.bacthead{font-size:.8rem;font-weight:700;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
 .bitem{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px;padding:8px 10px;font-family:var(--f-body)}
 .bitem.win{border-left-color:var(--g)} .bitem.lose{border-left-color:var(--r)} .bitem.live{border-left-color:var(--accent)}
 .bi-l,.bi-r{display:flex;flex-direction:column;gap:1px;min-width:0}
@@ -239,6 +314,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .bitem.win .bi-r small{color:var(--g)} .bitem.lose .bi-r small{color:var(--r)} .bitem.live .bi-r small{color:var(--accent)}
 #challenge h3,.bcard h3{font-family:var(--f-display);font-size:1rem;margin:4px 0 0}
 .battle{display:flex;flex-direction:column;gap:12px}
+.crown{display:inline-block;vertical-align:-2px;width:18px;height:14px;margin-right:4px;color:var(--y)}
 .bhead{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
 .bp{display:flex;align-items:center;gap:10px;min-width:0}
 .bp:not(.me){justify-content:flex-end}
@@ -254,6 +330,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 @keyframes pulse{50%{opacity:.45}}
 .tb.big{font-size:1.05rem;padding:10px 18px;align-self:flex-start}
 .bover.win h3{color:var(--g)} .bover.lose h3{color:var(--r)}
+.bcard.bover{flex-direction:row;align-items:center;justify-content:space-between;padding:10px 14px}
+.bcard.bover h3{margin:0;font-size:1.1rem}
+.bcard.bover .tb{padding:5px 12px}
 .bhist{display:flex;flex-direction:column;gap:8px}
 .bround{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
 .bround.win{border-left-color:var(--g)} .bround.lose{border-left-color:var(--r)}
@@ -264,17 +343,21 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .rcats{grid-template-columns:repeat(4,1fr)}
 .rchips{display:flex;flex-direction:column;gap:8px}
 .crow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.crow.cgrid{display:grid;grid-template-columns:repeat(4,1fr)}
+.cgrid .rchip{padding:6px 4px;white-space:nowrap}
 .clab{font-size:.78rem;font-weight:700;color:var(--muted);min-width:3.2em}
 .cgrid{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px;align-items:center}
 .cgrid .clab{text-align:left}
 .rchip{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;font-weight:600}
 .cgrid .rchip{border-radius:8px;padding:6px 4px;font-size:.84rem;min-width:0}
 .rchip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-#rdesc{margin:0}
 .rhead{display:flex;align-items:center;justify-content:center;gap:12px;font-size:.88rem;color:var(--muted);text-align:center;flex-wrap:wrap}
 .rhead .tb{padding:3px 12px}
 .rhead .tb:disabled{opacity:.35;cursor:default}
 .rlist{display:flex;flex-direction:column;min-height:3em;font-variant-numeric:tabular-nums}
+.lpager{display:flex;justify-content:center;align-items:center;gap:14px;padding-top:8px;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.lpager .tb{padding:3px 14px}
+.lpager .tb:disabled{opacity:.35}
 .rrow{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line)}
 .rrow.me{background:var(--key);border-radius:8px;font-weight:700}
 .rk{font-family:var(--f-tile);font-weight:700;color:var(--accent);text-align:right}
@@ -284,36 +367,37 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .codeout{font-family:var(--f-tile);font-size:1.4rem;font-weight:700;letter-spacing:.12em;color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:440px){.tools{width:100%;gap:5px}.tools .tb{flex:1 1 auto;padding:5px 7px;font-size:.8rem}}
+html.preview .tools{width:100%;gap:5px} html.preview .tools .tb{flex:1 1 auto;padding:5px 7px;font-size:.8rem}
 
 </style>
 <style>*,*::before,*::after{box-sizing:border-box}body{margin:0;font-size:14px}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
 <body>
 
-<script>try{if(localStorage.getItem("look")==="dark")document.documentElement.setAttribute("data-look","dark")}catch(e){}</script>
+<script>try{if(localStorage.getItem("look")==="dark")document.documentElement.setAttribute("data-look","dark")}catch(e){}
+/* preview copy inside Claude: shown in a phone-sized frame, no sign-in (the real site is on GitHub Pages) */
+try{if(/claude|anthropic/i.test(location.hostname)||/preview/.test(location.hash))document.documentElement.classList.add("preview")}catch(e){}</script>
 
 <div class="gate" id="gate">
   <div class="gbox">
     <h1>Ninequal</h1>
+    <img class="gicon" alt="" width="132" height="132" src="data:image/png;base64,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">
     <div class="gdemo" aria-hidden="true"><span style="background:var(--g)">1</span><span style="background:var(--y)">2</span><span style="background:var(--r)">+</span><span style="background:var(--g)">3</span><span style="background:var(--y)">4</span><span style="background:var(--g)">=</span><span style="background:var(--r)">4</span><span style="background:var(--g)">6</span><span style="background:var(--y)">9</span></div>
-    <div class="gcard" id="gateCard"><p class="note">載入中…</p></div>
-    <button type="button" class="tb" id="gateRulesBtn">Rule</button>
-    <div class="gcard grules" id="gateRules" hidden></div>
+    <div class="gcard" id="gateCard"><p class="note">Loading…</p></div>
   </div>
 </div>
 <div class="wrap">
   <header>
-    <h1>Ninequal <small>9 CELLS · 6 TRIES</small></h1>
+    <div class="titlebar"><h1>Ninequal</h1><button class="lookbtn" id="btnLook" type="button" aria-pressed="false" aria-label="切換成深色模式">☾</button></div>
     <div class="tools">
-      <button class="tb" id="btnRules" type="button">Rule</button>
-      <button class="tb" id="btnMake" type="button">Create</button>
-      <button class="tb" id="btnCode" type="button">Battle</button>
+      <button class="tb" id="btnRules" type="button">Rules</button>
+      <button class="tb on" id="btnPlay" type="button">Solve</button>
+      <button class="tb" id="btnFriends" type="button">Party</button>
       <button class="tb" id="btnStats" type="button">Stats</button>
-      <button class="tb" id="btnRanks" type="button" hidden>Ranks</button>
-      <button class="tb" id="btnLook" type="button" aria-pressed="false">Dark</button>
     </div>
   </header>
-  <nav class="modes" aria-label="難度">
+  <nav class="modes" id="subnav" aria-label="分頁" hidden></nav>
+  <nav class="modes" id="modes" aria-label="模式">
     <button type="button" class="mode" data-mode="free">Free</button>
     <button type="button" class="mode" data-mode="locked">Locked</button>
     <button type="button" class="mode" data-mode="strict">Strict</button>
@@ -321,30 +405,20 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
   </nav>
   <main class="main" id="main">
   <section class="panel" id="ranks" hidden>
-    <h2>Ranks</h2>
-    <div class="acct" id="acct"></div>
     <div class="note" id="lbNote" hidden></div>
     <div class="rtabs rcats" id="rcats" role="tablist" aria-label="排行榜分類"></div>
     <div class="rchips" id="rchips"></div>
-    <p class="note" id="rdesc"></p>
     <div class="rhead" id="rhead"></div>
     <div class="rlist" id="rlist"></div>
-    <p class="note">排名用的是你在這台裝置上玩的紀錄，登入後每完成一題會自動更新。所有排名同分時會一路往下比，連「誰先完成」都一樣才並列名次。名字預設是你的 Google 名稱，所有人都看得到，可以按「Rename」換成暱稱。</p>
   </section>
   <section class="panel" id="stats" hidden>
-    <h2>Stats</h2>
     <div class="stattable" id="statTable"></div>
-    <h2 id="distTitle">猜中次數分布</h2>
+    <h2 id="distTitle">Guess Distribution</h2>
     <div class="dist" id="dist"></div>
-    <p class="note">紀錄存在這台裝置的瀏覽器裡。</p>
   </section>
   <section class="panel" id="challenge" hidden>
-    <h2>Battle</h2>
-    <p class="note">和朋友連線，每回合互相出一題給對方猜。次數少的贏，次數一樣比時間；兩人都沒猜到或完全一樣，這回合不算。先拿到需要勝場的人贏。</p>
     <div id="bAcct"></div>
     <div id="bLobby" class="blobby">
-      <div id="bResume"></div>
-      <h3>New battle</h3>
       <div class="rulepick" role="radiogroup" aria-label="場數">
         <label><input type="radio" name="bBest" value="3" checked> Best of 3</label>
         <label><input type="radio" name="bBest" value="5"> Best of 5</label>
@@ -354,65 +428,108 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
         <label><input type="radio" name="bRule" value="free" checked> Free</label>
         <label><input type="radio" name="bRule" value="locked"> Locked</label>
         <label><input type="radio" name="bRule" value="strict"> Strict</label>
+        <label><input type="radio" name="bRule" value="daily"> Daily</label>
       </div>
       <button class="tb primary" id="bCreate" type="button">Create room</button>
-      <h3><label for="bCodeIn">加入朋友的對戰</label></h3>
-      <div class="inrow">
-        <input id="bCodeIn" type="text" autocomplete="off" spellcheck="false" maxlength="6" placeholder="6 個字元的房間代碼">
+      <div class="inrow" style="border-top:1px solid var(--line);padding-top:12px">
+        <input id="bCodeIn" type="text" autocomplete="off" spellcheck="false" maxlength="6" placeholder="Room code" aria-label="Room code">
         <button class="tb primary" id="bJoin" type="button">Join</button>
       </div>
       <div class="note" id="bNote" hidden></div>
-      <h3>History</h3>
-      <div class="bsum" id="bSum"></div>
-      <div class="blist" id="bHistory"><p class="note">載入中…</p></div>
+      <div class="blist" id="bActive"></div>
     </div>
-    <h3><label for="codeIn">朋友出的題目代碼</label></h3>
-    <div class="inrow">
-      <input id="codeIn" type="text" autocomplete="off" spellcheck="false" maxlength="10" placeholder="輸入 10 個字元的代碼">
-      <button class="tb primary" id="codeBtn" type="button">Play</button>
-    </div>
-    <div class="note" id="codeNote" hidden></div>
+  </section>
+  <section class="panel" id="history" hidden>
+    <div class="rtabs" id="hTabs" role="tablist"><button type="button" class="rtab on" data-ht="created">Created</button><button type="button" class="rtab" data-ht="battles">Battles</button><button type="button" class="rtab" data-ht="solving">Solving</button></div>
+    <div id="hBattles" hidden><div id="hList"><div class="bsum" id="bSum"></div><div class="blist" id="bHistory"><p class="note">Loading…</p></div></div><div id="hDetail" class="hdetail" hidden></div></div>
+    <div id="hSolveWrap" hidden><div class="blist" id="hSolving"></div><div id="sDetail" class="hdetail" hidden></div></div>
+    <div class="blist" id="hCreated"></div>
   </section>
 
-  <section class="panel" id="rules" hidden>
-    <h2>Rule</h2>
+  <section class="panel rulep" id="rules" hidden>
+    <div class="acct" id="acct"></div>
+    <p class="note" id="acctNote" hidden></p>
     <ul>
-      <li>每次猜任意 9 格，字元只有 <code>0–9 + − × ÷ ^ =</code>，猜的內容不用是合法等式。</li>
-      <li>答案一定是合法等式：至少一個 <code>=</code>，每一段算出來都相等，例如 <code>1=1=1^1^0</code>。</li>
-      <li>答案裡符號不會相鄰、不會在開頭或結尾；數字沒有前導 0（單獨的 <code>0</code> 可以）。</li>
-      <li><code>^</code> 最優先且從右往左算，再來 <code>× ÷</code>，最後 <code>+ −</code>。除法可以有分數，只要等式成立。</li>
-      <li>上面四個模式差在<b>規則</b>：
-        <ul>
-          <li><b>Free</b>：沒有限制，任何 9 格都能送出。</li>
-          <li><b>Locked</b>：每一排都必須符合前面所有提示，也就是「有可能是答案」：綠色會自動填好並鎖住；黃色不能放回同一格，而且要用夠數量；紅色代表那格不是它，如果同一個字元有紅色，就代表數量剛好是黃＋綠那麼多（全紅就是答案裡沒有）。鍵盤會依游標所在的格子鎖住不可能的字元；數量已滿時再按，會把你剛放的那個搬過來。九格下方會顯示「這排還缺」的字元。</li>
-          <li><b>Strict</b>：Locked 的全部規則，再加上必須是成立的等式（後面是 ✓）才能送出。</li>
-          <li><b>Daily</b>：每天一題，所有人同一題，只要求必須是成立的等式，不用照綠色和黃色。台灣時間換日，可以從日曆補玩以前的天數。</li>
-        </ul></li>
-      <li>Free、Locked、Strict 裡面再分 <b>Easy、Medium、Hard</b> 三種難度，每種 1000 題。三種規則用的是<b>同一批題目，但順序不一樣</b>，所以 Free · Easy #1 不一定是 Locked · Easy #1，答案不能直接照抄。</li>
-      <li>Free、Locked、Strict 要<b>照順序玩</b>：完成前一題（猜中或 6 次用完）才會開放下一題。玩過的題目隨時可以從題目上方的「‹ Prev」回去看。</li>
-      <li>順序對每個人都一樣：所有人的 Locked · Hard #37 都是同一題，可以跟朋友比。每題的進度都會存在這台裝置，玩到一半離開，回來會接著玩。</li>
-      <li>朋友出的題目，規則（Free / Locked / Strict）由出題的人決定。</li>
-      <li><b>對戰</b>：按「Battle」建立房間（Best of 3、5 或 7，並選規則），把 6 碼代碼或連結給朋友加入。每回合兩人各出一題給對方，再各自猜對方的題目：次數少的贏，次數一樣比時間；兩人都沒猜到或完全一樣，這回合不算、繼續加賽。雙方都要用 Google 登入。</li>
-      <li>九格下方是計時：按下第一個鍵開始，猜完停止。切到別的 App、鎖手機時會暫停，回到畫面就繼續；中途離開再打開同一題，也會接著算。</li>
-      <li>除以 0、<code>0^0</code>、大到算不完的次方都不合法。</li>
+      <li>猜出答案的 9 格等式，最多 6 次。</li>
+      <li>每格可以是 <code>0–9</code> 或 <code>+ − × ÷ ^ =</code>，填滿 9 格按 Enter 送出。</li>
+      <li>答案一定成立：至少一個 <code>=</code>，每一段算出來都一樣，例如 <code>2^3=4+4</code>、<code>1=1=1^0</code>。</li>
+      <li>符號不會連在一起，也不會在開頭或結尾；數字不會以 0 開頭（單獨的 0 可以）。</li>
+      <li>計算順序：<code>^</code> 最先、由右往左算，再來 <code>× ÷</code>，最後 <code>+ −</code>；除法可以有分數。</li>
     </ul>
-    <div class="legend">
-      <span class="chip"><i style="background:var(--g)"></i>字元和位置都對</span>
-      <span class="chip"><i style="background:var(--y)"></i>有這個字元，位置錯</span>
-      <span class="chip"><i style="background:var(--r)"></i>沒有（或已經超過答案裡的數量）</span>
+    <div class="rchips2">
+      <span><i class="sw win"></i>綠：位置對</span><span><i class="sw half"></i>黃：有，但不在這格</span><span><i class="sw lose"></i>紅：沒有，或已經用完</span>
     </div>
-    <p class="note">重複字元：先標綠色，剩下的依答案裡的數量隨機挑幾個標黃，多出來的標紅。</p>
-    <p class="note"><b>每排後面的 ✓ / ✗</b> 一直都會顯示，正在輸入、還沒送出的那排也會即時判斷：</p>
     <ul>
-      <li><span class="okm">✓</span> 這排是<b>成立的等式</b>：9 格填滿、格式合法（符號不相鄰、不在頭尾、沒有前導 0），而且每段算出來都相等。</li>
-      <li><span class="nom">✗</span> 這排<b>不是成立的等式</b>：還沒填滿、格式不合法、兩邊不相等，或出現除以 0、<code>0^0</code> 這類算不出來的情況。</li>
-      <li>✓ / ✗ 只代表你猜的那排本身算不算得通，跟答案對不對無關；猜得對不對還是看格子的顏色。在 Hard 和 Daily，只有 ✓ 的排才能送出。</li>
+      <li>同一個字元重複時，先給綠，剩下的隨機給黃，多的給紅。</li>
+      <li>整排外框：綠框是成立的等式，紅框是不成立或還沒填滿。</li>
     </ul>
-    <p class="note">點當前這一排的任一格可以改那一格；方向鍵 ← → 也能移動。鍵盤：可以直接打字，<span class="mono">x</span> 也代表 ×，Enter 送出，Backspace 刪除。</p>
+  </section>
+  <section class="panel rulep" id="rmodes" hidden>
+    <ul>
+      <li><b>Free</b>：沒有限制，任何 9 格都能送出。</li>
+      <li><b>Locked</b>：每排都要符合前面所有提示。綠色自動填好並鎖住；黃色不能再放回同一格，而且數量要夠；出現紅色代表那個字元的數量已經到頂。鍵盤會擋掉不可能的字元。</li>
+      <li><b>Strict</b>：Locked 的規則，再加上每排都要是成立的等式。</li>
+      <li><b>Daily</b>：每天一題，所有人同一題，台灣時間半夜 12 點換題。每排都要是成立的等式。</li>
+      <li>Free、Locked、Strict 各分 <b>Easy、Medium、Hard</b>，每種 1000 題，要照順序玩：完成一題（猜中或 6 次用完）才開放下一題。</li>
+      <li>計時從按下第一個鍵開始，猜完停止；切到別的 App 或鎖螢幕會暫停。</li>
+    </ul>
+  </section>
+  <section class="panel rulep" id="rfriends" hidden>
+    <div class="rtabs" id="rpTabs"><button type="button" class="rtab on" data-rr="create">Create</button><button type="button" class="rtab" data-rr="battle">Battle</button><button type="button" class="rtab" data-rr="history">History</button></div>
+    <ul data-rr="create">
+      <li>用下面的鍵盤填一題成立的等式，外框變綠才可以送出。</li>
+      <li>選 <b>Rule</b>（Free、Locked、Strict 或 Daily），寫上名字和留言（一定要寫），按 <b>Generate</b> 產生 6 碼代碼。</li>
+      <li>用 <b>Copy link</b> 或 <b>Copy code</b> 傳給朋友。朋友點連結會直接開始玩；拿到代碼的話，在 Create 最下面的格子輸入。</li>
+      <li>朋友會看到你的名字和留言，點上面那一條可以看完整留言。</li>
+      <li>朋友題目不算進 Solve 的進度和排行榜，成績記在 Stats → Mine 的 Friend。</li>
+    </ul>
+    <ul data-rr="battle" hidden>
+      <li>選 Best of 3、5 或 7 和 Rule，按 <b>Create room</b>，把房間代碼或連結傳給朋友；朋友在 Room code 輸入代碼按 <b>Join</b>。</li>
+      <li>每回合兩人各出一題成立的等式給對方猜。次數少的贏，次數一樣比時間；兩人都沒猜到或完全一樣，這回合不算。先拿到需要勝場的人贏。</li>
+      <li>可以同時開好幾間，還沒打完的在 <b>In progress</b>，點進去繼續。按 <b>Back</b> 只是回到這一頁，房間還在。</li>
+      <li>比賽結束會自動跳到 History 的紀錄。</li>
+    </ul>
+    <ul data-rr="history" hidden>
+      <li><b>Created</b>：你出過的題目。點一題會放回 Create，可以再出給別人；也可以直接 Copy link。</li>
+      <li><b>Battles</b>：打完的對戰和總戰績，點一場可以看每回合的結果。</li>
+      <li><b>Solving</b>：你玩過的朋友題目。還沒玩完的按 <b>Continue</b> 繼續，玩完的可以看成績、按 <b>Share</b> 複製。</li>
+    </ul>
+  </section>
+  <section class="panel rulep" id="rstats" hidden>
+    <div class="rtabs rrtabs" id="rrTabs"><button type="button" class="rtab on" data-rr="mine">Mine</button><button type="button" class="rtab" data-rr="daily">Daily</button><button type="button" class="rtab" data-rr="pts">Points</button><button type="button" class="rtab" data-rr="count">Solved</button><button type="button" class="rtab" data-rr="perf">Skill</button></div>
+    <ul data-rr="mine">
+      <li>一定要用 Google 登入才能玩，紀錄存在帳號裡，換手機、換瀏覽器登入同一個帳號都在。</li>
+      <li><b>Mine</b>：每個模式玩了幾題、猜中率、猜中的平均時間和最快時間，和猜中次數分布。</li>
+      <li><b>Ranks</b>：Daily、Points、Solved、Skill 四類排行榜，上面的分頁有每個榜怎麼排。</li>
+      <li>排行榜上的名字預設是 Google 名稱，所有人都看得到，可以在 Basics 最上面按 Rename 換成暱稱。</li>
+      <li>同分會一路往下比其他項目，連誰先完成都一樣才並列。</li>
+    </ul>
+    <ul data-rr="daily" hidden>
+      <li><b>Today</b>：某一天的 Daily，猜中次數少的在前，同次數比時間短（從第一次輸入算起）。沒猜到排最後，可以切換看前幾天。</li>
+      <li><b>Streak</b>：連續幾天的 Daily 都猜中，要接到今天或昨天才算。</li>
+      <li><b>Total</b>：每天猜中給分，1 次 6 分、2 次 5 分……6 次 1 分，沒猜到 0 分，全部加總。</li>
+      <li><b>Avg</b>：Daily 平均幾次猜中（沒猜到算 7 次），越少越前面，一樣時玩得多的在前。至少玩 5 天才上榜。</li>
+    </ul>
+    <ul data-rr="pts" hidden>
+      <li><b>Points</b>：每題答對依難度給分，Easy 1、Medium 2、Hard 4，再乘上規則 Free ×1、Locked ×2、Strict ×3。</li>
+      <li><b>Points+</b>：跟 Points 一樣，再依猜中次數加倍：1 次 ×2、2 次 ×1.5、3 次 ×1.2、4 次以上 ×1。</li>
+      <li><b>Week</b>：這一週拿到的 Points+，每週一（台灣時間）歸零。</li>
+      <li><b>Month</b>：這個月拿到的 Points+，每月 1 號歸零。</li>
+    </ul>
+    <ul data-rr="count" hidden>
+      <li>比答對幾題（不算 Daily）。</li>
+      <li>可以用 <b>Level</b>（Easy / Medium / Hard）和 <b>Rule</b>（Free / Locked / Strict）篩選，兩個都選 All 就是全部題目。</li>
+      <li><b>Sort</b>：<b>Count</b> 比答對幾題；<b>Avg</b> 比平均猜幾次（沒猜到算 6 次）；<b>Speed</b> 比平均花多少時間。一樣時玩得多的在前，Avg 和 Speed 要在選的範圍裡玩完 5 題才上榜。</li>
+    </ul>
+    <ul data-rr="perf" hidden>
+      <li><b>Avg</b>：每題平均猜幾次（沒猜到算 6 次），越少越前面，一樣時玩得多的在前。至少玩完 5 題才上榜。</li>
+      <li><b>Win %</b>：答對題數 ÷ 玩完的題數，一樣時玩得多的在前。至少玩完 5 題才上榜。</li>
+      <li><b>Speed</b>：每題平均花多少時間，越快越前面，一樣時玩得多的在前。至少玩完 5 題才上榜。</li>
+      <li><b>Streak</b>：Free、Locked、Strict 照完成的順序連續答對幾題（不算 Daily）。</li>
+    </ul>
   </section>
 
   <section class="panel" id="maker" hidden>
-    <h2>Create</h2>
     <div class="row" id="makeRow" aria-label="你的題目"></div>
     <div class="seg" role="radiogroup" aria-label="朋友要用的規則">
       <span class="slab">Rule</span>
@@ -420,34 +537,39 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
         <label class="on"><input type="radio" name="makeRule" value="free" checked>Free</label>
         <label><input type="radio" name="makeRule" value="locked">Locked</label>
         <label><input type="radio" name="makeRule" value="strict">Strict</label>
+        <label><input type="radio" name="makeRule" value="daily">Daily</label>
       </div>
     </div>
-    <div class="inrow"><button class="tb" id="makeClear" type="button">Clear</button><button class="tb primary" id="makeBtn" type="button">Generate</button></div>
+    <div class="inrow"><button class="tb primary" id="makeBtn" type="button">Generate</button></div>
     <div class="note" id="makeNote" hidden></div>
     <div class="fields">
       <input id="makeName" type="text" maxlength="20" autocomplete="off" placeholder="Your name" aria-label="Your name">
       <input id="makeMsg" type="text" maxlength="60" autocomplete="off" placeholder="Message" aria-label="Message">
     </div>
     <div class="share" id="makeOut" hidden>
-      <div class="shrow"><span class="shlabel">代碼</span><span class="codeout" id="makeCode"></span></div>
-      <div class="shrow"><span class="shlabel">連結</span><input id="makeLink" type="text" readonly aria-label="題目連結"><button class="tb primary" id="copyLink" type="button">Copy link</button></div>
-      <div class="note" id="linkNote">朋友打開連結就直接開始玩，會看到你的名字和想說的話；代碼只有題目和規則，沒有名字和留言。</div>
+      <div class="shrow mkout"><span class="codeout" id="makeCode"></span><button class="tb" id="copyCode" type="button">Copy code</button><button class="tb primary" id="copyLink" type="button">Copy link</button></div>
+      <input id="makeLink" type="hidden">
     </div>
+    <div class="inrow" style="border-top:1px solid var(--line);padding-top:12px">
+      <input id="codeIn" type="text" autocomplete="off" spellcheck="false" maxlength="10" placeholder="Friend's code" aria-label="Friend's code">
+      <button class="tb primary" id="codeBtn" type="button">Play</button>
+    </div>
+    <div class="note" id="codeNote" hidden></div>
   </section>
 
   <section class="picker" id="picker" hidden></section>
   <section class="battle" id="battle" hidden></section>
-  <div class="from" id="from" hidden><div class="fromname" id="fromName"></div><div class="frommsg" id="fromMsg"></div></div>
+  <div class="from" id="from" hidden><div class="fromname" id="fromName"></div><div class="frommsg" id="fromMsg"></div><span class="fromrule" id="fromRule"></span></div>
   <div class="dnav" id="dnav" hidden>
     <button type="button" class="tb" id="dPrev">‹ Prev</button>
-    <div class="dmid"><span id="dLabel"></span><span class="timer" id="timer" aria-label="計時">0:00</span></div>
+    <div class="dmid"><span id="dLabel"></span></div>
     <button type="button" class="tb" id="dNext">Next ›</button>
   </div>
   <div class="board" id="board" aria-label="猜題區"></div>
-  <div class="status" id="status" role="status" aria-live="polite">填滿 9 格後送出</div>
+  <div class="status" id="status" role="status" aria-live="polite">Fill 9 cells, then Enter</div>
+  <div class="gamebar" id="gamebar" hidden><span class="timer" id="timer" aria-label="計時">00:00</span></div>
 
   <div class="result" id="result" hidden>
-    <div class="countdown" id="countdown" hidden></div>
     <div class="inrow">
       <button class="tb primary" id="btnNext" type="button" hidden>Next →</button>
       <button class="tb" id="btnShare" type="button">Share</button>
@@ -480,7 +602,7 @@ class Bad extends Error {}
 const absB = x => (x < 0n ? -x : x);
 function gcd(a, b) { a = absB(a); b = absB(b); while (b) [a, b] = [b, a % b]; return a; }
 function R(n, d = 1n) {
-  if (d === 0n) throw new Bad("不能除以 0");
+  if (d === 0n) throw new Bad("Can't divide by 0");
   if (d < 0n) { n = -n; d = -d; }
   const g = gcd(n, d) || 1n;
   return { n: n / g, d: d / g };
@@ -488,14 +610,14 @@ function R(n, d = 1n) {
 const add = (a, b) => R(a.n * b.d + b.n * a.d, a.d * b.d);
 const sub = (a, b) => R(a.n * b.d - b.n * a.d, a.d * b.d);
 const mul = (a, b) => R(a.n * b.n, a.d * b.d);
-const div = (a, b) => { if (b.n === 0n) throw new Bad("不能除以 0"); return R(a.n * b.d, a.d * b.n); };
+const div = (a, b) => { if (b.n === 0n) throw new Bad("Can't divide by 0"); return R(a.n * b.d, a.d * b.n); };
 const eq = (a, b) => a.n * b.d === b.n * a.d;
 const fmt = r => (r.d === 1n ? r.n.toString() : `${r.n}/${r.d}`);
 
 function power(b, e) { // b, e are non-negative BigInt integers
-  if (b === 0n && e === 0n) throw new Bad("0^0 沒有定義");
+  if (b === 0n && e === 0n) throw new Bad("0^0 isn't defined");
   if (b > 1n) {
-    if (e > 4000n || e * BigInt(b.toString(2).length) > 200n) throw new Bad("次方太大，算不出來");
+    if (e > 4000n || e * BigInt(b.toString(2).length) > 200n) throw new Bad("That power is too big");
   }
   return b ** e;
 }
@@ -507,7 +629,7 @@ function evalExpr(s) {
     let j = i;
     while (j < s.length && s[j] >= "0" && s[j] <= "9") j++;
     const t = s.slice(i, j);
-    if (t.length > 1 && t[0] === "0") throw new Bad("數字不能有前導 0");
+    if (t.length > 1 && t[0] === "0") throw new Bad("Numbers can't start with 0");
     nums.push(BigInt(t));
     if (j < s.length) ops.push(s[j]);
     i = j + 1;
@@ -537,15 +659,15 @@ function evalExpr(s) {
 
 /* returns null when valid, otherwise a message */
 function validate(s) {
-  if (s.length !== COLS) return "要填滿 9 格";
-  if (!s.includes("=")) return "至少要有一個 =";
-  if (OPS.includes(s[0]) || OPS.includes(s[COLS - 1])) return "開頭和結尾不能是符號";
-  for (let i = 1; i < s.length; i++) if (OPS.includes(s[i]) && OPS.includes(s[i - 1])) return "符號不能相鄰";
+  if (s.length !== COLS) return "Fill all 9 cells";
+  if (!s.includes("=")) return "Needs at least one =";
+  if (OPS.includes(s[0]) || OPS.includes(s[COLS - 1])) return "Can't start or end with a sign";
+  for (let i = 1; i < s.length; i++) if (OPS.includes(s[i]) && OPS.includes(s[i - 1])) return "Two signs can't be next to each other";
   const parts = s.split("=");
   let vals;
   try { vals = parts.map(evalExpr); } catch (e) { if (e instanceof Bad) return e.message; throw e; }
   for (let k = 1; k < vals.length; k++)
-    if (!eq(vals[0], vals[k])) return `等式不成立：兩邊分別是 ${vals.map(fmt).join("、")}`;
+    if (!eq(vals[0], vals[k])) return `Not equal: ${vals.map(fmt).join(" vs ")}`;
   return null;
 }
 
@@ -570,7 +692,7 @@ function score(guess, ans) {
 /* ---------- puzzle codes ---------- */
 const encode = s => [...s].map((c, i) => CODESET[(ALPHA.indexOf(c) + 5 * i + 11) % 16]).join("");
 /* friend codes: 9 chars for the equation + 1 char for the setter's rule level (B / M / H); old 9-char codes = Basic */
-const RULE_CH = { free: "B", locked: "M", strict: "H" };
+const RULE_CH = { free: "B", locked: "M", strict: "H", daily: "D" };
 function decodeCode(code) {
   code = (code || "").toUpperCase().trim();
   let r = "free";
@@ -673,11 +795,10 @@ function saveProgress() {
 /* rule level: free = anything goes; locked = keep greens, use yellows; strict = locked + must be a valid equation; daily = valid equation only */
 let friendRule = "free";
 const rule = () => (isBattle ? (B.room && B.room.rule) || "free" : custom ? friendRule : isDaily ? "daily" : mode);
-const RULE_TIP = { free: "", locked: " · 要符合所有提示", strict: " · 要符合所有提示、必須是成立的等式", daily: " · 必須是成立的等式" };
+const RULE_TIP = { free: "", locked: " · follow every hint", strict: " · follow every hint, true equations only", daily: " · true equations only" };
 function baseStatus() {
   const tag = RULE_TIP[rule()];
   // the puzzle's name sits in the top row now; here only the rule reminder (friend puzzles and battles also name the rule)
-  if (isBattle || custom) return MODE_NAME[rule()] + " 規則" + tag;
   return tag ? MODE_NAME[rule()] + tag : "";
 }
 function setStatus(html, cls = "") { statusEl.className = "status " + cls; statusEl.innerHTML = html; }
@@ -724,22 +845,22 @@ function resetRow(saved) {
 /* may letter k go in cell i right now? */
 function keyBlock(k, i) {
   const K = knowledge();
-  if ((K.maxC[k] ?? Infinity) === 0) return `${MODE_NAME[rule()]}：答案裡沒有 ${show(k)}`;
+  if ((K.maxC[k] ?? Infinity) === 0) return `${MODE_NAME[rule()]}: no ${show(k)} in the answer`;
   const greens = K.fixed.filter(c => c === k).length;
-  if (greens >= (K.maxC[k] ?? Infinity)) return `${MODE_NAME[rule()]}：${show(k)} 都已經填好了，不能再放`;
-  if (K.notAt[i].has(k)) return `${MODE_NAME[rule()]}：第 ${i + 1} 格不會是 ${show(k)}`;
+  if (greens >= (K.maxC[k] ?? Infinity)) return `${MODE_NAME[rule()]}: every ${show(k)} is already placed`;
+  if (K.notAt[i].has(k)) return `${MODE_NAME[rule()]}: cell ${i + 1} can't be ${show(k)}`;
   return "";
 }
 /* what this row still needs, e.g. "1 ×2、=" */
 function missingText() {
   const K = knowledge(), need = [];
   ALPHA.split("").forEach(c => { const have = cur.filter(x => x === c).length, m = K.minC[c] || 0; if (have < m) need.push(show(c) + (m - have > 1 ? ` ×${m - have}` : "")); });
-  return need.join("、");
+  return need.join(", ");
 }
 function rowStatus() {
   const m = hintMode() && !done ? missingText() : "";
-  if (m) return setStatus(`這排還缺：${m}`);
-  setStatus(guesses.length ? `還有 ${ROWS - guesses.length} 次機會` : baseStatus());
+  if (m) return setStatus(`Still needs: ${m}`);
+  setStatus(guesses.length ? `${ROWS - guesses.length === 1 ? "1 try" : ROWS - guesses.length + " tries"} left` : baseStatus());
 }
 /* editing the row when greens are locked: skip locked cells; a letter already at its limit moves here from where you put it */
 function editCur(k) {
@@ -760,7 +881,7 @@ function editCur(k) {
   if (count + 1 > max) { // auto-move: clear the copy you placed most recently
     const mine = free.filter(i => i !== pos && cur[i] === k);
     const from = [...placeOrder].reverse().find(i => mine.includes(i)) ?? mine[mine.length - 1];
-    if (from == null) { setStatus(`${MODE_NAME[rule()]}：${show(k)} 都已經填好了，不能再放`, "err"); return false; }
+    if (from == null) { setStatus(`${MODE_NAME[rule()]}: every ${show(k)} is already placed`, "err"); return false; }
     cur[from] = ""; placeOrder = placeOrder.filter(i => i !== from);
   }
   cur[pos] = k; placeOrder = placeOrder.filter(i => i !== pos); placeOrder.push(pos);
@@ -772,13 +893,13 @@ function editCur(k) {
 function consistentError(g) {
   const K = knowledge(), name = MODE_NAME[rule()];
   for (let i = 0; i < COLS; i++) {
-    if (K.fixed[i] && g[i] !== K.fixed[i]) return `${name}：第 ${i + 1} 格必須是 ${show(K.fixed[i])}`;
-    if (K.notAt[i].has(g[i])) return `${name}：第 ${i + 1} 格不會是 ${show(g[i])}`;
+    if (K.fixed[i] && g[i] !== K.fixed[i]) return `${name}: cell ${i + 1} must be ${show(K.fixed[i])}`;
+    if (K.notAt[i].has(g[i])) return `${name}: cell ${i + 1} can't be ${show(g[i])}`;
   }
   for (const c of ALPHA) {
     const n = [...g].filter(x => x === c).length;
-    if (n < (K.minC[c] || 0)) return `${name}：${show(c)} 至少要 ${K.minC[c]} 個`;
-    if (n > (K.maxC[c] ?? Infinity)) return K.maxC[c] === 0 ? `${name}：答案裡沒有 ${show(c)}` : `${name}：${show(c)} 剛好 ${K.maxC[c]} 個`;
+    if (n < (K.minC[c] || 0)) return `${name}: needs at least ${K.minC[c]} × ${show(c)}`;
+    if (n > (K.maxC[c] ?? Infinity)) return K.maxC[c] === 0 ? `${name}: no ${show(c)} in the answer` : `${name}: exactly ${K.maxC[c]} × ${show(c)}`;
   }
   return null;
 }
@@ -892,12 +1013,12 @@ function press(k) {
     return;
   }
   if (ALPHA.includes(k) && !startT) { startT = Date.now(); segT = startT; }
-  if (k === "Backspace" || k === "ClearAll") setStatus(guesses.length ? `還有 ${ROWS - guesses.length} 次機會` : baseStatus());
+  if (k === "Backspace" || k === "ClearAll") setStatus(guesses.length ? `${ROWS - guesses.length === 1 ? "1 try" : ROWS - guesses.length + " tries"} left` : baseStatus());
   pos = editRow(cur, pos, k);
   render();
 }
 function submit(replay = false) {
-  if (cur.some(c => !c)) { setStatus("要填滿 9 格", "err"); shake(); return; }
+  if (cur.some(c => !c)) { setStatus("Fill all 9 cells", "err"); shake(); return; }
   const g = cur.join("");
   if (!replay && hintMode()) {
     const se = consistentError(g);
@@ -905,7 +1026,7 @@ function submit(replay = false) {
   }
   if (!replay && (rule() === "strict" || rule() === "daily")) {
     const ve = validate(g);
-    if (ve) { setStatus(`${MODE_NAME[rule()]}：必須是成立的等式（${ve}）`, "err"); shake(); return; }
+    if (ve) { setStatus(`${MODE_NAME[rule()]}: must be a true equation (${ve})`, "err"); shake(); return; }
   }
   const res = score(g, answer);
   const ok = validate(g) === null;
@@ -914,13 +1035,17 @@ function submit(replay = false) {
   [...g].forEach((c, i) => { if (!keyState[c] || rank[res[i]] > rank[keyState[c]]) keyState[c] = res[i]; });
   const row = guesses.length - 1;
   const win = g === answer;
-  if (win) { done = true; setStatus(`答對了！用了 ${guesses.length} 次`, "win"); }
-  else if (guesses.length === ROWS) { done = true; setStatus(`沒猜到，答案是 <code>${[...answer].map(show).join("")}</code>`); }
+  if (win) { done = true; setStatus(`Solved in ${pl(guesses.length, "guess")}!`, "win"); }
+  else if (guesses.length === ROWS) { done = true; setStatus(`Missed. The answer is <code>${[...answer].map(show).join("")}</code>`); }
   if (replay) { cur = Array(COLS).fill(""); pos = 0; return; }
   resetRow(null);
   if (!done) rowStatus();
   if (done) { actMs = playMs(); segT = 0; fin = { t: Date.now(), w: win ? 1 : 0 }; saveProgress(); showResult(true); } // save first so the next puzzle unlocks right away
   render(row);
+  if (win) setTimeout(() => { // a little hop across the winning row once its tiles have flipped
+    const tiles = boardEl.children[row] && boardEl.children[row].querySelectorAll(".tile");
+    if (tiles) tiles.forEach((t, i) => { t.style.animation = `hop .5s ease ${i * 70}ms both`; });
+  }, COLS * 60 + 420);
   if (done && isBattle) postBattleResult();
   else if (done) onFinishLB(); else cloudSave(pKey);
 }
@@ -946,7 +1071,7 @@ function fitBoard() {
   // add up everything else in the middle area directly (no relying on the current overflow), then give the board what is left
   const gap = parseFloat(getComputedStyle(main).rowGap) || 0;
   let used = 0, n = 0;
-  const stEl = $("status"); stEl.style.flexGrow = "0"; // measure the status line at its natural height
+  const stEl = $("gamebar"); stEl.style.flexGrow = "0"; // measure the clock bar at its natural height
   for (const el of main.children) {
     if (el === board || el.hidden || !el.offsetParent) continue;
     n++;
@@ -975,11 +1100,11 @@ function applyLayout() {
   $("picker").hidden = panelOpen || view !== "picker";
   $("battle").hidden = panelOpen || view !== "battle";
   const bSet = !panelOpen && view === "battle" && (bState() || {}).phase === "set";
-  $("board").hidden = !game; $("status").hidden = !game; paintTimer();
-  $("dnav").hidden = !game;
+  $("board").hidden = !game; $("status").hidden = !game; $("gamebar").hidden = !game || done; paintTimer();
+  $("dnav").hidden = !game || (custom && !!(curFrom[0] || curFrom[1])); // a friend puzzle with a name shows it in the banner instead
   $("dPrev").classList.toggle("ghost", custom || isBattle); $("dNext").classList.toggle("ghost", custom || isBattle);
-  if (game && isBattle) $("dLabel").textContent = `Round ${pNo}`;
-  else if (game && custom) $("dLabel").textContent = "朋友的題目";
+  if (game && isBattle) $("dLabel").textContent = `Round ${pNo} · ${MODE_NAME[rule()]}`;
+  else if (game && custom) $("dLabel").textContent = `Friend · ${MODE_NAME[friendRule]}`;
   if (game && isDaily) {
     const t = todayNo(), d = dailyDate(pNo);
     $("dLabel").textContent = `Daily #${pNo} · ${+d.slice(5, 7)}/${+d.slice(8)}`;
@@ -989,11 +1114,16 @@ function applyLayout() {
     $("dLabel").textContent = `${MODE_NAME[mode]} · ${DIFF_NAME[diff]} #${pNo}`;
     $("dPrev").textContent = "‹ Prev"; $("dNext").textContent = "Next ›";
     $("dPrev").disabled = pNo <= 1; $("dNext").disabled = !canOpen(track(), pNo + 1);
-    $("dNext").title = $("dNext").disabled ? "要先完成這一題" : "";
+    $("dNext").title = $("dNext").disabled ? "Finish this one first" : "";
   }
+  // a friend's puzzle or a battle belongs under Friends, not Play
+  const friendCtx = !panelOpen && (custom || isBattle || view === "battle");
+  $("btnPlay").classList.toggle("on", !panelOpen && !friendCtx);
+  $("btnFriends").classList.toggle("on", friendCtx || (panelOpen && PANELS[panelId] === "btnFriends"));
+  $("modes").hidden = panelOpen || view !== "picker"; // Free / Locked / Strict / Daily only on the picker; inside a puzzle the top row names it
   $("result").hidden = !game || !done;
   $("from").hidden = !game || (!curFrom[0] && !curFrom[1]);
-  $("keys").hidden = !((game && !done) || panelId === "maker" || bSet);
+  $("keys").hidden = !((game && !done) || (panelId === "maker" && $("makeOut").hidden) || bSet);
   paintKeys(); queueFit(); setTimeout(queueFit, 350);
   const lk = `${panelOpen}|${panelId}|${view}`; if (lk !== lastLayout) { lastLayout = lk; $("main").scrollTop = 0; }
 }
@@ -1020,15 +1150,13 @@ function renderPicker() {
       : `<button type="button" class="pk ${st || ""}${n === next ? " next" : ""}" data-n="${n}" aria-label="第 ${n} 題">${n}${sub}</button>`;
   }
   $("picker").innerHTML = `
-    <div class="phead"><h2>${MODE_NAME[mode]} · ${DIFF_NAME[diff]}</h2><span>${finished} / ${N} done</span></div>
     <div class="rtabs dtabs" role="tablist" aria-label="難度">${Object.keys(DIFF_NAME).map(d => `<button type="button" class="rtab${d === diff ? " on" : ""}" data-diff="${d}">${DIFF_NAME[d]}</button>`).join("")}</div>
-    <p class="note ptip">${{ free: "Free：沒有限制，什麼都能送出。", locked: "Locked：要符合所有提示，綠色自動填好。", strict: "Strict：Locked 規則＋等式必須成立。" }[mode]}</p>
     <div class="pbar">
-      ${next ? `<button type="button" class="tb primary" data-n="${next}">${states[next] === "half" ? "Resume" : "Start"} #${next}</button>` : `<span class="note">全部做完了！</span>`}
-      <div class="pnav"><button type="button" class="tb" data-pg="-1" ${pg === 0 ? "disabled" : ""} aria-label="上一頁">‹</button><span>${from}–${to}</span><button type="button" class="tb" data-pg="1" ${pg === pages - 1 ? "disabled" : ""} aria-label="下一頁">›</button></div>
+      ${next ? `<button type="button" class="tb primary" data-n="${next}">${states[next] === "half" ? "Resume" : "Start"} #${next}</button>` : `<span class="note">All done!</span>`}
+      <div class="pnav"><button type="button" class="tb" data-pg="-1" ${pg === 0 ? "disabled" : ""} aria-label="Previous page">‹</button><span>${from}–${to}</span><button type="button" class="tb" data-pg="1" ${pg === pages - 1 ? "disabled" : ""} aria-label="Next page">›</button></div>
     </div>
     <div class="pgrid">${cells}</div>
-    <div class="plegend"><span><i class="sw half"></i>玩到一半</span><span><i class="sw win"></i>猜中（數字是次數）</span><span><i class="sw lose"></i>沒猜到</span></div>`;
+    <div class="plegend"><span><i class="sw half"></i>Playing</span><span><i class="sw win"></i>Solved (# guesses)</span><span><i class="sw lose"></i>Missed</span></div>`;
 }
 function renderCalendar() {
   const today = taipeiDate(), tNo = dailyNumber(today);
@@ -1048,13 +1176,12 @@ function renderCalendar() {
   const minM = "2026-10", maxM = today.slice(0, 7);
   const tSt = puzzleState("daily", tNo);
   $("picker").innerHTML = `
-    <div class="phead"><h2>Daily</h2><span>${open ? `還有 ${open} 天沒完成` : "每一天都完成了！"}</span></div>
     <div class="pbar">
       <button type="button" class="tb primary" data-n="${tNo}">${tSt === "win" || tSt === "lose" ? "Today's result" : tSt === "half" ? "Resume today" : "Play today"} #${tNo}</button>
       <div class="pnav"><button type="button" class="tb" data-mo="-1" ${calMonth <= minM ? "disabled" : ""} aria-label="上個月">‹</button><span>${y}/${m}</span><button type="button" class="tb" data-mo="1" ${calMonth >= maxM ? "disabled" : ""} aria-label="下個月">›</button></div>
     </div>
     <div class="pgrid cal">${cells}</div>
-    <div class="plegend"><span><i class="sw half"></i>玩到一半</span><span><i class="sw win"></i>猜中（數字是次數）</span><span><i class="sw lose"></i>沒猜到</span><span>灰色的日子沒有題目或還沒到</span></div>`;
+    <div class="plegend"><span><i class="sw half"></i>Playing</span><span><i class="sw win"></i>Solved (# guesses)</span><span><i class="sw lose"></i>Missed</span></div>`;
 }
 function openPuzzle(m, n) {
   if (m !== "daily" && !canOpen(m, n)) return;
@@ -1090,6 +1217,7 @@ function buildKeys() {
 }
 document.addEventListener("keydown", e => {
   if (!$("gate").hidden) return;
+  const pop = document.querySelector(".msgpop"); if (pop) { if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); pop.remove(); } return; }
   if ((e.target.tagName === "INPUT" && !["checkbox", "radio"].includes(e.target.type)) || e.metaKey || e.ctrlKey || e.altKey) return;
   let k = e.key;
   if (k === "x" || k === "X") k = "*";
@@ -1097,24 +1225,42 @@ document.addEventListener("keydown", e => {
 });
 
 /* ---------- panels ---------- */
-const PANELS = { btnRules: "rules", btnMake: "maker", btnCode: "challenge", btnStats: "stats", btnRanks: "ranks" };
+const PANELS = { rules: "btnRules", rmodes: "btnRules", rfriends: "btnRules", rstats: "btnRules", maker: "btnFriends", challenge: "btnFriends", history: "btnFriends", stats: "btnStats", ranks: "btnStats" }; // panel -> header button
+const lastTab = { btnRules: "rules", btnFriends: "maker", btnStats: "stats" };
+const SUBTABS = { btnRules: [["rules", "Basics"], ["rmodes", "Modes"], ["rfriends", "Party"], ["rstats", "Stats"]], btnFriends: [["maker", "Create"], ["challenge", "Battle"], ["history", "History"]], btnStats: [["stats", "Mine"], ["ranks", "Ranks"]] };
+function paintSubnav(id) { // the second row: this section's pages (Play's are Free / Locked / Strict / Daily)
+  const tabs = id && SUBTABS[PANELS[id]], nav = $("subnav");
+  nav.hidden = !tabs; if (!tabs) return;
+  nav.innerHTML = tabs.map(([k, n]) => `<button type="button" class="mode${k === id ? " on" : ""}" data-go="${k}" aria-pressed="${k === id}">${n}</button>`).join("");
+}
 function renderMaker() {
   [...$("makeRow").children].forEach((t, c) => {
     t.textContent = mk[c] ? show(mk[c]) : "";
     t.className = "tile pick" + (mk[c] ? " filled" : "") + (c === mpos ? " cur" : "");
   });
+  frameRow($("makeRow"), mk);
 }
+// the same live frame as the guessing board: red until the 9 cells make a true equation, then green
+function frameRow(row, cells) { if (!row) return; const ok = !cells.some(c => !c) && validate(cells.join("")) === null; row.classList.toggle("ok", ok); row.classList.toggle("no", !ok); }
 function setPanel(id) { // id = panel to show, or null to go back
-  Object.entries(PANELS).forEach(([btn, p]) => { $(p).hidden = p !== id; $(btn).classList.toggle("on", p === id); });
+  Object.keys(PANELS).forEach(p => { $(p).hidden = p !== id; });
+  Object.keys(lastTab).forEach(btn => $(btn).classList.toggle("on", !!id && PANELS[id] === btn));
+  $("btnPlay").classList.toggle("on", !id); paintSubnav(id);
+  if (id) lastTab[PANELS[id]] = id;
   panelOpen = !!id; panelId = id;
   applyLayout();
   if (id === "maker") renderMaker();
   if (id === "stats") renderStats();
-  if (id === "ranks") { if (!lbKeep) lbDay = isDaily && view === "game" ? pNo : 0; lbKeep = false; renderAcct(); renderRanks(); }
+  if (id === "ranks") { if (!lbKeep) lbDay = isDaily && view === "game" ? pNo : 0; lbKeep = false; renderRanks(); }
+  if (id === "rules") renderAcct();
   if (id === "challenge") renderLobby();
+  if (id === "history") showHist(histTab);
   if (!id && view === "picker") renderPicker();
 }
-Object.entries(PANELS).forEach(([btn, id]) => $(btn).onclick = () => setPanel($(id).hidden ? id : null));
+// header buttons open their group (reopening the tab used last); pressing the lit one again stays put
+Object.keys(lastTab).forEach(btn => $(btn).onclick = () => { if (!(panelOpen && PANELS[panelId] === btn)) setPanel(lastTab[btn]); });
+$("btnPlay").onclick = () => { if (panelOpen) setPanel(null); else if (view !== "picker") { $("codeNote").hidden = true; showPicker(); } };
+$("subnav").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) setPanel(b.dataset.go); });
 // share links point at wherever the game is hosted; inside Claude's viewer, use the artifact URL
 const SITE = (() => {
   try {
@@ -1133,14 +1279,24 @@ function unhex(h) {
 let curFrom = ["", ""];
 function showFrom(name, msg) {
   curFrom = [name, msg];
-  $("fromName").textContent = name ? `出題人：${name}` : (msg ? "朋友出的題目" : "");
-  $("fromMsg").textContent = msg ? `「${msg}」` : "";
-  $("fromMsg").hidden = !msg;
+  $("fromName").textContent = name ? `From ${name}` : msg ? "From a friend" : "";
+  $("fromRule").textContent = name || msg ? MODE_NAME[friendRule] || "Free" : ""; // the rule always stays visible at the right end
+  $("fromMsg").textContent = msg ? `“${msg}”` : "";
+  $("fromMsg").hidden = !msg; $("from").title = msg || "";
   applyLayout();
 }
+// tap the banner: the full message in a small window on top (the board doesn't move)
+$("from").onclick = () => {
+  if (!curFrom[0] && !curFrom[1]) return;
+  const pop = document.createElement("div"); pop.className = "msgpop";
+  pop.innerHTML = `<div class="msgbox" role="dialog"><div class="fromname"></div><p></p><button type="button" class="tb primary">OK</button></div>`;
+  pop.querySelector(".fromname").textContent = $("fromName").textContent + " · " + $("fromRule").textContent; pop.querySelector("p").textContent = curFrom[1];
+  pop.onclick = e => { if (e.target === pop || e.target.closest("button")) pop.remove(); };
+  document.querySelector(".wrap").appendChild(pop);
+};
 const clearHash = () => { try { if (location.hash) history.replaceState(null, "", location.pathname + location.search); } catch (e) {} };
 function syncModes() {
-  document.querySelectorAll(".mode").forEach(b => {
+  document.querySelectorAll(".mode[data-mode]").forEach(b => {
     const on = !custom && !isBattle && view !== "battle" && b.dataset.mode === mode;
     b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
   });
@@ -1150,30 +1306,70 @@ document.querySelectorAll(".mode").forEach(b => b.onclick = () => {
   $("codeNote").hidden = true; showPicker();
 });
 
+/* friend puzzles live in the database under a short code (6 characters), with the puzzle, the rule, a name and a message,
+   so a code typed in and a link opened show the same thing. Old 10-character codes (puzzle + rule only) still work. */
+const PUZ_ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+let pendingPuz = "", curPuzCode = "";
+const previewPuz = {};
+async function savePuzzle(eq, rule, name, msg) {
+  if (!fdb || !me) throw new Error("not signed in");
+  let last = null;
+  for (let i = 0; i < 6; i++) {
+    let code = ""; for (let j = 0; j < 6; j++) code += PUZ_ALPHA[Math.floor(Math.random() * PUZ_ALPHA.length)];
+    try {
+      await fdb.collection("puzzles").doc(code).set({ eq, rule, name, msg, by: me.uid, at: fb.firestore.FieldValue.serverTimestamp() });
+      if (PREVIEW) previewPuz[code] = { eq, rule, name, msg };
+      return code;
+    } catch (e) { last = e; if (!(e && e.code === "permission-denied")) throw e; } // taken code (or rules not updated): try another
+  }
+  throw last;
+}
+async function openPuzzleCode(code) {
+  code = code.toUpperCase().trim(); const note = $("codeNote");
+  if (!me || !fdb) { pendingPuz = code; return; }
+  pendingPuz = "";
+  let d = null;
+  try { if (PREVIEW) d = previewPuz[code] || null; else { const x = await fdb.collection("puzzles").doc(code).get(); d = x.exists ? x.data() : null; } } catch (e) {}
+  if (!d || typeof d.eq !== "string" || d.eq.length !== COLS) { showPicker(); setPanel("maker"); note.className = "note err"; note.textContent = `No puzzle found for code ${code}`; note.hidden = false; return; }
+  note.hidden = true;
+  startFriend(d.eq, d.rule, d.name || "", d.msg || "");
+  curPuzCode = code;
+  const mk2 = "fmeta:" + encode(d.eq) + RULE_CH[friendRule]; store.set(mk2, { ...store.get(mk2, {}), code });
+}
 function startFriend(s, r = "free", name = "", msg = "") {
-  setPanel(null);
+  setPanel(null); curPuzCode = "";
   friendRule = RULE_CH[r] ? r : "free";
+  if (name || msg) store.set("fmeta:" + encode(s) + RULE_CH[friendRule], { ...store.get("fmeta:" + encode(s) + RULE_CH[friendRule], {}), name, msg }); // remembered for History · Solving
   startGame("friend", 0, s, "p:friend:" + encode(s) + RULE_CH[friendRule]);
   showFrom(name, msg);
 }
-$("makeBtn").onclick = () => {
+$("makeBtn").onclick = async () => {
   const s = mk.join(""), note = $("makeNote"), out = $("makeCode");
-  if (mk.some(c => !c)) { note.className = "note err"; note.textContent = "要填滿 9 格"; $("makeOut").hidden = true; return; }
+  // your name and a message are required: empty boxes turn red
+  const miss = ["makeName", "makeMsg"].filter(id => !$(id).value.trim());
+  ["makeName", "makeMsg"].forEach(id => $(id).classList.toggle("need", miss.includes(id)));
+  if (mk.some(c => !c)) { note.className = "note err"; note.textContent = "Fill all 9 cells"; $("makeOut").hidden = true; return; }
   const err = validate(s);
   if (err) { note.className = "note err"; note.textContent = err; $("makeOut").hidden = true; return; }
+  if (miss.length) { note.hidden = true; $(miss[0]).focus(); $("makeOut").hidden = true; return; }
   const r = (document.querySelector('input[name="makeRule"]:checked') || {}).value || "free";
-  const code = encode(s) + RULE_CH[r];
-  out.textContent = code; $("makeOut").hidden = false;
-  const name = $("makeName").value.trim(), msg = $("makeMsg").value.trim();
-  let link = SHARE + "#q-" + code;
-  if (name || msg) link += "-" + hex(name) + (msg ? "-" + hex(msg) : "");
-  $("makeLink").value = link;
-  note.className = "note ok"; note.textContent = `合法！朋友會用 ${MODE_NAME[r]} 規則玩。把連結傳給他就能直接玩；或給他代碼，在「Battle」裡的代碼欄貼上。`;
+  const name = $("makeName").value.trim(), msg = $("makeMsg").value.trim(), btn = $("makeBtn");
+  btn.disabled = true; btn.textContent = "…";
+  try {
+    const code = await savePuzzle(s, r, name, msg); madeCache.t = 0;
+    out.textContent = code; $("makeLink").value = SHARE + "#p-" + code;
+    note.hidden = true; $("makeOut").hidden = false;
+  } catch (e) {
+    note.className = "note err"; note.hidden = false;
+    note.textContent = e && e.code === "permission-denied" ? "The database refused it." : "Couldn't save. Check your connection and try again.";
+  }
+  btn.disabled = false; btn.textContent = "Generate";
 };
 $("codeBtn").onclick = () => {
-  const d = decodeCode($("codeIn").value);
-  const note = $("codeNote");
-  if (!d) { note.className = "note err"; note.textContent = "代碼不對，確認是 10 個字元"; note.hidden = false; return; }
+  const v = $("codeIn").value.toUpperCase().trim(), note = $("codeNote");
+  if (/^[A-Z0-9]{6}$/.test(v)) { $("codeIn").blur(); return openPuzzleCode(v); }
+  const d = decodeCode(v);
+  if (!d) { note.className = "note err"; note.textContent = "That code isn't right. It should be 6 characters."; note.hidden = false; return; }
   note.hidden = true; $("codeIn").blur();
   try { location.hash = "q-" + $("codeIn").value.toUpperCase().trim(); } catch (e) {}
   startFriend(d.s, d.r);
@@ -1181,26 +1377,28 @@ $("codeBtn").onclick = () => {
 $("codeIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("codeBtn").click(); } });
 for (let c = 0; c < COLS; c++) {
   const t = document.createElement("div"); t.className = "tile pick";
-  t.onclick = () => { mpos = c; renderMaker(); };
+  t.onclick = () => { mpos = c; $("makeOut").hidden = true; renderMaker(); };
   $("makeRow").appendChild(t);
 }
-$("copyLink").onclick = () => {
-  const inp = $("makeLink"), n = $("linkNote");
-  const fallback = () => { inp.focus(); inp.select(); n.textContent = "已選取連結，請手動複製。"; };
-  try { navigator.clipboard.writeText(inp.value).then(() => { n.textContent = "已複製連結！"; }, fallback); } catch (e) { fallback(); }
-};
-$("makeLink").onclick = () => $("makeLink").select();
-["makeName", "makeMsg"].forEach(id => $(id).addEventListener("input", () => { $("makeOut").hidden = true; }));
+// copy buttons say "Copied" for a moment; if the clipboard is refused, the code itself gets selected
+function copyBtn(btn, text, label) {
+  const ok = () => { btn.textContent = "Copied ✓"; setTimeout(() => (btn.textContent = label), 1500); };
+  const no = () => { const r = document.createRange(); r.selectNodeContents($("makeCode")); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); btn.textContent = "Hold to copy"; setTimeout(() => (btn.textContent = label), 2500); };
+  try { navigator.clipboard.writeText(text).then(ok, no); } catch (e) { no(); }
+}
+$("copyLink").onclick = () => copyBtn($("copyLink"), $("makeLink").value, "Copy link");
+$("copyCode").onclick = () => copyBtn($("copyCode"), $("makeCode").textContent, "Copy code");
+new MutationObserver(() => applyLayout()).observe($("makeOut"), { attributes: true, attributeFilter: ["hidden"] }); // generated code replaces the keypad
+["makeName", "makeMsg"].forEach(id => $(id).addEventListener("input", () => { $("makeOut").hidden = true; $(id).classList.remove("need"); }));
 document.querySelectorAll('input[name="makeRule"]').forEach(x => x.addEventListener("change", () => { $("makeOut").hidden = true; }));
 document.querySelectorAll(".seg").forEach(g => g.addEventListener("change", () => g.querySelectorAll("label").forEach(l => l.classList.toggle("on", l.querySelector("input").checked))));
-$("makeClear").onclick = () => { mk = Array(COLS).fill(""); mpos = 0; $("makeOut").hidden = true; renderMaker(); };
 
 /* time a finished puzzle took: active time when recorded, else wall time from the first keystroke */
 const recMs = p => Math.round(p.am != null ? p.am : p.st ? Math.max(0, p.t - p.st) : 0);
 
 /* ---------- stats (computed from saved puzzles) ---------- */
 const STAT_KEYS = ["free", "locked", "strict", "daily", "friend"];
-const STAT_NAME = { ...MODE_NAME, friend: "朋友題" };
+const STAT_NAME = { ...MODE_NAME, friend: "Friend" };
 const statKey = () => (custom ? "friend" : mode);
 function computeStats() {
   const recs = {}; STAT_KEYS.forEach(k => (recs[k] = []));
@@ -1214,8 +1412,8 @@ function computeStats() {
   } catch (e) {}
   const out = {};
   STAT_KEYS.forEach(k => {
-    const R = recs[k], s = { played: R.length, won: 0, streak: 0, best: 0, dist: [0, 0, 0, 0, 0, 0], tries: 0, ms: 0 };
-    R.forEach(r => { s.tries += r.g; s.ms += r.ms; if (r.w) { s.won++; s.dist[Math.min(6, r.g) - 1]++; } });
+    const R = recs[k], s = { played: R.length, won: 0, streak: 0, best: 0, dist: [0, 0, 0, 0, 0, 0], tries: 0, ms: 0, winMs: 0, fast: 0 };
+    R.forEach(r => { s.tries += r.g; s.ms += r.ms; if (r.w) { s.won++; s.dist[Math.min(6, r.g) - 1]++; s.winMs += r.ms; if (r.ms && (!s.fast || r.ms < s.fast)) s.fast = r.ms; } });
     if (k === "daily") { // streak = consecutive days won, ending today or yesterday
       const won = new Set(R.filter(r => r.w).map(r => r.n)); let run = 0;
       for (let n = 1; n <= todayNo(); n++) { run = won.has(n) ? run + 1 : 0; s.best = Math.max(s.best, run); }
@@ -1229,42 +1427,50 @@ function computeStats() {
   });
   return out;
 }
+let statSel = null; // which mode's guess chart is shown; picked in the table itself, not by the mode tabs above
 function renderStats() {
-  const st = computeStats(), k = statKey();
-  $("statTable").innerHTML = `<table><thead><tr><th>Mode</th><th>Played</th><th>Win %</th><th>Streak</th><th>Best</th></tr></thead><tbody>${STAT_KEYS.map(m => {
+  const st = computeStats();
+  if (!STAT_KEYS.includes(statSel)) statSel = STAT_KEYS[0];
+  const k = statSel;
+  $("statTable").innerHTML = `<table><thead><tr><th>Mode</th><th>Played</th><th>Win %</th><th>Avg</th><th>Fastest</th></tr></thead><tbody>${STAT_KEYS.map(m => {
     const s = st[m], pct = s.played ? Math.round((100 * s.won) / s.played) + "%" : "–";
-    return `<tr class="${m === k ? "cur" : ""}"><td>${STAT_NAME[m]}</td><td>${s.played}</td><td>${pct}</td><td>${s.streak}</td><td>${s.best}</td></tr>`;
+    return `<tr class="${m === k ? "cur" : ""}" data-sk="${m}"><td><button type="button" class="skb" aria-pressed="${m === k}">${STAT_NAME[m]}</button></td><td>${s.played}</td><td>${pct}</td><td>${s.won ? fmtClock(s.winMs / s.won) : "–"}</td><td>${s.fast ? fmtClock(s.fast) : "–"}</td></tr>`;
   }).join("")}</tbody></table>`;
   const s = st[k], lost = s.played - s.won, max = Math.max(1, lost, ...s.dist);
-  $("distTitle").textContent = `${STAT_NAME[k]} 猜中次數分布`;
+  $("distTitle").textContent = `${STAT_NAME[k]} Guess Distribution`;
   const last = view === "game" && done && fin.w ? guesses.length : 0;
   $("dist").innerHTML = s.dist.map((v, i) => `<span>${i + 1}</span><div><div class="bar${i + 1 === last ? " hi" : ""}" style="width:${Math.max(8, (100 * v) / max)}%">${v}</div></div>`).join("")
     + `<span>X</span><div><div class="bar" style="width:${Math.max(8, (100 * lost) / max)}%">${lost}</div></div>`;
 }
 $("btnStats2").onclick = () => setPanel("stats");
+$("statTable").addEventListener("click", e => { const r = e.target.closest("[data-sk]"); if (r) { statSel = r.dataset.sk; renderStats(); } });
 
 /* ---------- share result ---------- */
 const EMO = { g: "🟩", y: "🟨", r: "🟥" };
 function shareText() {
-  const label = isBattle ? `對戰第 ${pNo} 回合` : custom ? `朋友題 ${MODE_NAME[friendRule]}` : isDaily ? `Daily #${pNo}` : `${MODE_NAME[mode]} · ${DIFF_NAME[diff]} #${pNo}`;
+  const label = isBattle ? `Battle · Round ${pNo}` : custom ? `Friend · ${MODE_NAME[friendRule]}` : isDaily ? `Daily #${pNo}` : `${MODE_NAME[mode]} · ${DIFF_NAME[diff]} #${pNo}`;
   const grid = guesses.map(x => x.res.map(c => EMO[c]).join("")).join("\n");
-  const link = custom ? SHARE + "#q-" + encode(answer) + RULE_CH[friendRule] : SHARE;
-  return `Ninequal ${label} ${fin.w ? guesses.length : "X"}/6\n${grid}\n${link}`;
+  const link = custom ? SHARE + (curPuzCode ? "#p-" + curPuzCode : "#q-" + encode(answer) + RULE_CH[friendRule]) : SHARE;
+  const pr = store.get(pKey, null), time = fmtClock(pr ? recMs(pr) : actMs);
+  return `Ninequal ${label} ${fin.w ? guesses.length : "X"}/6 ⏱${time}\n${grid}\n${link}`;
 }
 $("btnShare").onclick = () => {
   const txt = shareText(), n = $("shareNote"), pre = $("shareText");
   pre.textContent = txt; pre.hidden = false; n.hidden = false;
-  const fallback = () => { n.textContent = "無法自動複製，請長按或選取上面的文字複製。"; };
-  try { navigator.clipboard.writeText(txt).then(() => { n.textContent = "已複製！貼到 LINE 或 IG 跟朋友比。"; }, fallback); } catch (e) { fallback(); }
+  const fallback = () => { n.textContent = "Couldn't copy. Hold or select the text above to copy it."; };
+  try { navigator.clipboard.writeText(txt).then(() => { n.textContent = "Copied! Paste it to your friends."; }, fallback); } catch (e) { fallback(); }
 };
 
 /* ---------- result box + daily countdown ---------- */
 let cdTimer = null;
 function msToTaipeiMidnight() { const off = 8 * 3600e3, now = Date.now(); return (Math.floor((now + off) / 864e5) + 1) * 864e5 - off - now; }
+// the Daily countdown rides along in the status line under the board ("Solved in 3 guesses! · Next in 07:12:03")
+let cdBase = "";
 function tickCountdown() {
-  if (pNo !== todayNo()) { $("countdown").innerHTML = "新的 Daily 已經出來了，按上方的「Daily」去玩。"; clearInterval(cdTimer); return; }
+  if (view !== "game" || !isDaily || !done) { clearInterval(cdTimer); cdTimer = null; return; }
+  if (pNo !== todayNo()) { statusEl.innerHTML = cdBase + ` <span class="countdown">· A new Daily is out</span>`; clearInterval(cdTimer); cdTimer = null; return; }
   const t = Math.floor(msToTaipeiMidnight() / 1000), p = v => String(v).padStart(2, "0");
-  $("countdown").innerHTML = `下一題 Daily 還有 <b>${p(Math.floor(t / 3600))}:${p(Math.floor((t % 3600) / 60))}:${p(t % 60)}</b>`;
+  statusEl.innerHTML = cdBase + ` <span class="countdown">· Next in <b>${p(Math.floor(t / 3600))}:${p(Math.floor((t % 3600) / 60))}:${p(t % 60)}</b></span>`;
 }
 function showResult(on) {
   // the finished result shows the shareable text right away; Share copies it
@@ -1272,9 +1478,11 @@ function showResult(on) {
   if (on) $("shareText").textContent = shareText();
   $("shareText").hidden = !on;
   clearInterval(cdTimer); cdTimer = null;
+  // once finished the big clock makes room for the result; the final time goes in the status line instead
+  statusEl.querySelectorAll(".ftime").forEach(x => x.remove());
+  if (on) { const p = store.get(pKey, null); statusEl.insertAdjacentHTML("beforeend", ` <span class="countdown ftime">· <b>${fmtClock(p ? recMs(p) : actMs)}</b></span>`); }
   const cd = on && isDaily && pNo === todayNo();
-  $("countdown").hidden = !cd;
-  if (cd) { tickCountdown(); cdTimer = setInterval(tickCountdown, 1000); }
+  if (cd) { cdBase = statusEl.innerHTML; tickCountdown(); cdTimer = setInterval(tickCountdown, 1000); }
   const nx = on ? nextPuzzle() : 0;
   $("btnNext").hidden = !nx; $("btnNext").dataset.n = nx || "";
   $("btnNext").textContent = isDaily ? `Next ${dailyDate(nx || 1).slice(5).replace("-", "/")} →` : `Next #${nx} →`;
@@ -1306,10 +1514,19 @@ $("dNext").onclick = () => {
 $("btnNext").onclick = () => { const n = +$("btnNext").dataset.n; if (n) openPuzzle(isDaily ? "daily" : track(), n); };
 
 /* ---------- leaderboard (Firebase: Google sign-in + Firestore). Only on the real website; the Claude preview can't load Firebase. ---------- */
-const LB_ON = (() => { try { return /github\.io$/i.test(location.hostname) || /^#lbtest$/.test(location.hash); } catch (e) { return false; } })();
+const PREVIEW = document.documentElement.classList.contains("preview");
+if (PREVIEW) { // phone-size switch: Safari with its toolbar showing (about 402×715 on an iPhone 18 Pro) or full screen (402×874)
+  const bar = document.createElement("div"); bar.className = "pvbar";
+  bar.innerHTML = `<span>手機預覽（iPhone 18 Pro）· 排名和對戰紀錄是假資料</span><button type="button" class="tb on" data-ph="715">有工具列</button><button type="button" class="tb" data-ph="874">全螢幕</button><button type="button" class="tb" data-ph="667">iPhone SE</button>`;
+  document.body.insertBefore(bar, document.querySelector(".wrap"));
+  bar.onclick = e => { const b = e.target.closest("[data-ph]"); if (!b) return; document.documentElement.style.setProperty("--ph", b.dataset.ph + "px");
+    const w = b.dataset.ph === "667" ? 375 : 402; document.querySelector(".wrap").style.width = w + "px"; document.documentElement.style.setProperty("--pw", w + "px"); bar.querySelectorAll("[data-ph]").forEach(x => x.classList.toggle("on", x === b)); queueFit(); };
+}
+const LB_ON = (() => { try { return /github\.io$|\.web\.app$|\.firebaseapp\.com$/i.test(location.hostname) || /^#lbtest$/.test(location.hash); } catch (e) { return false; } })();
 const FB_CONFIG = {
   apiKey: "AIzaSyBncXP3_VIG-L-OlGlrZCkc21ZE9ZouUYA",
-  authDomain: "ninequal.firebaseapp.com",
+  // on Firebase Hosting, sign in through this same address (an iPhone home-screen app blocks a different one)
+  authDomain: /^ninequal\.(web\.app|firebaseapp\.com)$/i.test(location.hostname) ? location.hostname : "ninequal.firebaseapp.com",
   projectId: "ninequal",
   storageBucket: "ninequal.firebasestorage.app",
   messagingSenderId: "1086512489274",
@@ -1322,31 +1539,25 @@ const loadScript = src => new Promise((ok, bad) => { const s = document.createEl
 let gateSyncing = false;
 function renderGate() {
   const g = $("gate"), card = $("gateCard");
-  g.hidden = !!(me && !gateSyncing);
+  g.hidden = PREVIEW || !!(me && !gateSyncing);
   if (g.hidden) return;
   card.innerHTML = "";
   const note = t => { const p = document.createElement("p"); p.className = "note"; p.textContent = t; return p; };
-  if (!LB_ON) { const a = document.createElement("a"); a.className = "tb primary big"; a.style.textAlign = "center"; a.style.textDecoration = "none"; a.href = SITE; a.target = "_blank"; a.rel = "noopener"; a.textContent = "打開 Ninequal 網站"; card.append(a); return; }
+  if (!LB_ON) { const a = document.createElement("a"); a.className = "tb primary big"; a.style.textAlign = "center"; a.style.textDecoration = "none"; a.href = SITE; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open Ninequal"; card.append(a); return; }
   if (lbFail) {
-    const b = document.createElement("button"); b.type = "button"; b.className = "tb primary big"; b.textContent = "重新整理"; b.onclick = () => location.reload();
-    card.append(note("連不上伺服器，請確認網路後重新整理。"), b); return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "tb primary big"; b.textContent = "Reload"; b.onclick = () => location.reload();
+    card.append(note("Can't reach the server. Check your connection and reload."), b); return;
   }
-  if (!fb || !authKnown) { card.append(note("載入中…")); return; }
-  if (gateSyncing) { card.append(note("登入成功，正在同步你的紀錄…")); return; }
+  if (!fb || !authKnown) { card.append(note("Loading…")); return; }
+  if (gateSyncing) { card.append(note("Signed in. Syncing your records…")); return; }
   if (IN_APP) { card.append(inAppBox()); return; }
   const b = document.createElement("button"); b.type = "button"; b.className = "tb primary big"; b.textContent = "Sign in with Google"; b.onclick = signIn;
   const err = document.createElement("p"); err.className = "note err"; err.id = "gateErr"; err.hidden = true;
   card.append(b, err);
 }
 let authKnown = false;
-$("gateRulesBtn").onclick = () => {
-  const r = $("gateRules");
-  if (!r.innerHTML) { r.innerHTML = $("rules").innerHTML; const h = r.querySelector("h2"); if (h) h.remove(); }
-  r.hidden = !r.hidden; $("gateRulesBtn").classList.toggle("on", !r.hidden);
-};
 async function initLB() {
   if (!LB_ON) return;
-  $("btnRanks").hidden = false;
   buildBoardSelect();
   try {
     for (const m of ["app", "auth", "firestore"]) await loadScript(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-${m}-compat.js`);
@@ -1355,7 +1566,7 @@ async function initLB() {
     fb.auth().onAuthStateChanged(async u => {
       me = u; synced = false; authKnown = true; gateSyncing = !!u; renderGate();
       if (u) {
-        try { const d = await fdb.collection("users").doc(u.uid).get(); myName = (d.exists && d.data().name) || u.displayName || "玩家"; } catch (e) { myName = u.displayName || "玩家"; }
+        try { const d = await fdb.collection("users").doc(u.uid).get(); myName = (d.exists && d.data().name) || u.displayName || "Player"; } catch (e) { myName = u.displayName || "Player"; }
         // the Google name, kept privately so the site owner can tell accounts apart in the Firebase console (other players can't read it)
         try { await fdb.collection("users").doc(u.uid).collection("private").doc("google").set({ name: (u.displayName || "").slice(0, 100), at: fb.firestore.FieldValue.serverTimestamp() }); } catch (e) {}
         try { await syncAll(); } catch (e) {}
@@ -1365,6 +1576,7 @@ async function initLB() {
       if (panelId === "challenge") renderLobby();
       paintResultLB();
       if (u && pendingJoin) joinBattle(pendingJoin);
+      if (u && pendingPuz) openPuzzleCode(pendingPuz);
     });
   } catch (e) {
     lbFail = true; renderGate(); renderAcct(); if (panelId === "ranks") renderRanks();
@@ -1374,13 +1586,13 @@ function signIn() {
   const p = new fb.auth.GoogleAuthProvider();
   fb.auth().signInWithPopup(p).catch(e => {
     if (e && /popup|operation-not-supported/i.test(e.code || "")) fb.auth().signInWithRedirect(p);
-    else { const m = "登入失敗：" + ((e && e.message) || "請再試一次"); lbNote(m); const ge = $("gateErr"); if (ge) { ge.textContent = m; ge.hidden = false; } }
+    else { const m = "Sign-in failed: " + ((e && e.message) || "please try again"); lbNote(m); const ge = $("gateErr"); if (ge) { ge.textContent = m; ge.hidden = false; } }
   });
 }
 function lbNote(t) { $("lbNote").textContent = t; $("lbNote").hidden = !t; }
 function syncErr(e) {
-  const why = e && e.code === "permission-denied" ? "資料庫拒絕了這次上傳，可能是規則還沒更新" : e && /unavailable|network/i.test(e.code || e.message || "") ? "網路連不上" : "發生錯誤";
-  const msg = `成績上傳失敗（${why}），下次完成題目時會再試一次。`;
+  const why = e && e.code === "permission-denied" ? "the database refused it" : e && /unavailable|network/i.test(e.code || e.message || "") ? "no connection" : "something went wrong";
+  const msg = `Couldn't upload your scores (${why}). It will try again after your next puzzle.`;
   lbNote(msg); $("syncNote").textContent = msg; $("syncNote").hidden = false;
 }
 function syncOk() { lbNote(""); $("syncNote").hidden = true; }
@@ -1441,16 +1653,17 @@ function refreshAfterSync() {
 }
 /* sign out: save everything first, then clear this device so the next person starts clean */
 async function signOutAll() {
-  lbNote("正在把紀錄存到雲端…");
-  try { await syncProgress(); } catch (e) { lbNote("有紀錄還沒存到雲端，為了不弄丟，先不登出。請確認網路後再試一次。"); return; }
+  const note = t => { $("acctNote").textContent = t; $("acctNote").hidden = !t; };
+  note("Saving your records…");
+  try { await syncProgress(); } catch (e) { note("Couldn't save your records, so you're still signed in. Check the connection and try again."); return; }
   try {
     const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i) || ""; if (PROG_RE.test(k) || /^daily(cur)?-/.test(k)) ks.push(k); }
     ks.forEach(k => localStorage.removeItem(k));
   } catch (e) {}
-  lbNote("");
+  note("");
   closeBattle();
-  await fb.auth().signOut();
-  showPicker();
+  await fb.auth().signOut(); // the sign-in screen comes back; signing in again lands on Rules
+  showPicker(); setPanel("rules");
 }
 async function syncAll() {
   if (!me || synced) return; synced = true;
@@ -1487,21 +1700,21 @@ const IS_LINE = (() => { try { return /Line\//i.test(navigator.userAgent); } cat
 function siteUrl() { try { return location.origin + location.pathname + location.hash; } catch (e) { return SITE; } }
 function inAppBox() {
   const box = document.createElement("div"); box.className = "inapp";
-  const t = document.createElement("p"); t.innerHTML = "<b>請用瀏覽器開啟才能登入</b>";
+  const t = document.createElement("p"); t.innerHTML = "<b>Open in a browser to sign in</b>";
   const d = document.createElement("p");
-  d.textContent = IS_LINE ? "你現在是在 LINE 裡打開的，Google 不允許在這裡登入。按下面的按鈕，會改用手機的瀏覽器打開。"
-    : "你現在是在 App 裡打開的（例如 IG、FB），Google 不允許在這裡登入。請點右上角的「⋯」或分享圖示，選「用瀏覽器開啟」（iPhone 選 Safari，Android 選 Chrome）。也可以複製連結，貼到瀏覽器打開。";
+  d.textContent = IS_LINE ? "Google doesn't allow sign-in inside LINE. Tap the button below to open this page in your browser."
+    : "Google doesn't allow sign-in inside apps like IG or FB. Tap ⋯ or the share icon and choose Open in browser (Safari or Chrome), or copy the link and paste it into your browser.";
   const row = document.createElement("div"); row.className = "inrow";
   if (IS_LINE) {
-    const a = document.createElement("a"); a.className = "tb primary"; a.textContent = "用瀏覽器打開";
+    const a = document.createElement("a"); a.className = "tb primary"; a.textContent = "Open in browser";
     a.href = location.origin + location.pathname + "?openExternalBrowser=1" + location.hash; a.target = "_top";
     row.appendChild(a);
   }
-  const c = document.createElement("button"); c.type = "button"; c.className = "tb"; c.textContent = "複製連結";
+  const c = document.createElement("button"); c.type = "button"; c.className = "tb"; c.textContent = "Copy link";
   const u = document.createElement("code"); u.className = "urlbox"; u.textContent = siteUrl();
   c.onclick = () => {
-    const done = () => { c.textContent = "已複製"; };
-    try { navigator.clipboard.writeText(siteUrl()).then(done, () => { const r = document.createRange(); r.selectNodeContents(u); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); c.textContent = "請長按複製"; }); } catch (e) {}
+    const done = () => { c.textContent = "Copied ✓"; };
+    try { navigator.clipboard.writeText(siteUrl()).then(done, () => { const r = document.createRange(); r.selectNodeContents(u); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); c.textContent = "Hold to copy"; }); } catch (e) {}
   };
   row.appendChild(c);
   box.append(t, d, row, u);
@@ -1509,18 +1722,18 @@ function inAppBox() {
 }
 function renderAcct() {
   const el = $("acct"); el.innerHTML = "";
-  if (!fb) { el.textContent = lbFail ? "排行榜暫時連不上，請檢查網路後重新整理。" : "排行榜載入中…"; return; }
+  if (!fb) { el.textContent = lbFail ? "Can't reach the server. Check your connection and reload." : "Loading…"; return; }
   if (!me) {
-    const p = document.createElement("p"); p.className = "note"; p.textContent = "不用登入也能看排行榜。用 Google 登入後，你玩過的紀錄會存在帳號裡，換手機、換瀏覽器登入同一個帳號都看得到，成績也會上排行榜。";
+    const p = document.createElement("p"); p.className = "note"; p.textContent = "Sign in with Google to save your records to your account and appear on Ranks.";
     if (IN_APP) { el.append(p, inAppBox()); return; }
     const b = document.createElement("button"); b.type = "button"; b.className = "tb primary"; b.textContent = "Sign in with Google"; b.onclick = signIn;
-    const h = document.createElement("p"); h.className = "note small"; h.textContent = "在 LINE、IG、FB 裡打開的話，要先改用瀏覽器（Safari 或 Chrome）開啟才能登入。";
+    const h = document.createElement("p"); h.className = "note small"; h.textContent = "Inside LINE, IG or FB, open this page in Safari or Chrome first.";
     el.append(p, b, h); return;
   }
-  const who = document.createElement("span"); who.className = "who"; who.textContent = `已登入：${myName}`;
+  const who = document.createElement("span"); who.className = "who"; who.textContent = myName; // the name shown on Ranks and in battles
   const ren = document.createElement("button"); ren.type = "button"; ren.className = "tb"; ren.textContent = "Rename";
   const out = document.createElement("button"); out.type = "button"; out.className = "tb"; out.textContent = "Sign out";
-  out.onclick = signOutAll;
+  out.onclick = PREVIEW ? () => document.querySelector('[data-scr="gate"]').click() : signOutAll; // preview: just show the sign-in screen
   ren.onclick = () => {
     el.innerHTML = "";
     const inp = document.createElement("input"); inp.type = "text"; inp.maxLength = 20; inp.value = myName; inp.id = "nameIn"; inp.setAttribute("aria-label", "排行榜上的名字");
@@ -1528,16 +1741,18 @@ function renderAcct() {
     const no = document.createElement("button"); no.type = "button"; no.className = "tb"; no.textContent = "Cancel"; no.onclick = renderAcct;
     ok.onclick = async () => {
       const v = inp.value.trim(); if (!v) { inp.focus(); return; }
-      myName = v.slice(0, 20); ok.disabled = true; ok.textContent = "儲存中…";
+      myName = v.slice(0, 20); ok.disabled = true; ok.textContent = "Saving…";
       const okSave = await pushUser(); renderAcct(); renderRanks();
-      if (okSave) lbNote(`已改名為「${myName}」，所有排行榜和對戰都會顯示新名字。`);
+      // the new name shows right away in the box
+
     };
     inp.addEventListener("keydown", e => { if (e.key === "Enter") ok.click(); });
     el.append(inp, ok, no); inp.focus();
   };
   el.append(who, ren, out);
 }
-const fmtMs = ms => { const s = Math.round(ms / 1000); return s < 60 ? `${s} 秒` : s < 3600 ? `${Math.floor(s / 60)} 分 ${s % 60} 秒` : `${Math.floor(s / 3600)} 小時以上`; };
+const fmtMs = ms => fmtClock(ms); // 00:26, same as the timer
+const pl = (n, w) => `${n} ${n === 1 ? w : w + (/s$/.test(w) ? "es" : "s")}`; // 1 day, 2 days, 3 guesses
 /* ---------- what each player uploads: computed from this device's finished puzzles ---------- */
 const RULES = ["free", "locked", "strict"], DIFFS = ["easy", "medium", "hard"];
 const DIFF_W = { easy: 1, medium: 2, hard: 4 }, RULE_W = { free: 1, locked: 2, strict: 3 };
@@ -1625,39 +1840,45 @@ function agg(u, rules = RULES, diffs = DIFFS) {
   return { pl, wo, tri, ms };
 }
 const TIE = "同分依序比：猜的總次數少、總時間短，最後比誰先完成。";
-const countBoard = (id, name, rules, diffs, what) => ({
+const countBoard = (id, name, rules, diffs, what) => [{
   id, group: "題目", name, desc: `${what}答對的題數。${TIE}`,
-  stat: u => agg(u, rules, diffs), need: s => s.wo > 0, keys: s => [-s.wo, s.tri, s.ms], val: s => `${s.wo} 題 · ${s.tri} 次`,
-});
+  stat: u => agg(u, rules, diffs), need: s => s.wo > 0, keys: s => [-s.wo, s.tri, s.ms], val: s => `${s.wo} solved · ${pl(s.tri, "guess")}`,
+}, { // same puzzles, fewest guesses on average (a miss counts its 6), at least 10 played
+  id: id + "~g", group: "題目", name, desc: "",
+  stat: u => { const s = agg(u, rules, diffs); return { ...s, avg: s.tri / (s.pl || 1) }; }, need: s => s.pl >= 5, keys: s => [s.avg, -s.pl], val: s => `avg ${s.avg.toFixed(2)} · ${s.pl} played`,
+}, { // same puzzles, fastest on average, at least 10 played
+  id: id + "~t", group: "題目", name, desc: "",
+  stat: u => { const s = agg(u, rules, diffs); return { ...s, sp: s.ms / (s.pl || 1) }; }, need: s => s.pl >= 5 && s.ms > 0, keys: s => [s.sp, -s.pl], val: s => `avg ${fmtMs(s.sp)} · ${s.pl} played`,
+}];
 const BOARDS = [
   { id: "daily", group: "Daily", name: "Daily 每天排名", desc: "某一天的 Daily：先比猜中次數，同次數再比花的時間（從第一次輸入算起）。沒猜到的排在最後。可以切換看前幾天。" },
   { id: "dstreak", group: "Daily", name: "Daily 連勝", desc: "連續幾天的 Daily 都猜中，要接到今天或昨天才算。同天數比最長連勝紀錄，再比誰先完成。",
-    stat: u => u, need: u => u.dailyStreak > 0 && u.streakDay >= todayNo() - 1, keys: u => [-u.dailyStreak, -(u.dailyBest || 0)], val: u => `${u.dailyStreak} 天` },
+    stat: u => u, need: u => u.dailyStreak > 0 && u.streakDay >= todayNo() - 1, keys: u => [-u.dailyStreak, -(u.dailyBest || 0)], val: u => pl(u.dailyStreak, "day") },
   { id: "dpts", group: "Daily", name: "Daily 總分", desc: "每天 Daily 猜中給分：1 次 6 分、2 次 5 分……6 次 1 分，沒猜到 0 分，全部加總。同分比猜中天數多、總次數少，再比誰先完成。",
-    stat: u => u, need: u => (u.dp || 0) > 0, keys: u => [-u.dp, -(u.dwo || 0), u.dtr || 0], val: u => `${u.dp} 分 · ${u.dwo || 0} 天` },
+    stat: u => u, need: u => (u.dp || 0) > 0, keys: u => [-u.dp, -(u.dwo || 0), u.dtr || 0], val: u => `${u.dp} pts · ${pl(u.dwo || 0, "day")}` },
   { id: "davg", group: "Daily", name: "Daily 平均次數", desc: "Daily 平均幾次猜中（沒猜到算 7 次），至少玩 7 天才上榜。越少越前面；同平均比玩的天數多，再比誰先完成。",
-    stat: u => ({ avg: (u.dtr || 0) / (u.dpl || 1), pl: u.dpl || 0 }), need: s => s.pl >= 7, keys: s => [s.avg, -s.pl], val: s => `平均 ${s.avg.toFixed(2)} 次 · ${s.pl} 天` },
+    stat: u => ({ avg: (u.dtr || 0) / (u.dpl || 1), pl: u.dpl || 0 }), need: s => s.pl >= 5, keys: s => [s.avg, -s.pl], val: s => `avg ${s.avg.toFixed(2)} · ${pl(s.pl, "day")}` },
 
   { id: "pts", group: "題目", name: "積分", desc: "每題答對依難度和規則給分：Easy 1、Medium 2、Hard 4 分，再乘上 Free ×1、Locked ×2、Strict ×3。同分依序比：Hard 題數多、猜的總次數少、總時間短，最後比誰先完成。",
-    stat: u => ({ p1: u.p1 || 0, hard: agg(u, RULES, ["hard"]).wo, ...agg(u) }), need: s => s.p1 > 0, keys: s => [-s.p1, -s.hard, s.tri, s.ms], val: s => `${s.p1} 分` },
+    stat: u => ({ p1: u.p1 || 0, hard: agg(u, RULES, ["hard"]).wo, ...agg(u) }), need: s => s.p1 > 0, keys: s => [-s.p1, -s.hard, s.tri, s.ms], val: s => `${s.p1} pts` },
   { id: "pts2", group: "題目", name: "積分＋猜得少加分", desc: "跟「Points」一樣，但每題再依猜中次數加倍：1 次 ×2、2 次 ×1.5、3 次 ×1.2、4 次以上 ×1。同分比基本積分高，再比總次數少、總時間短、誰先完成。",
-    stat: u => ({ p2: u.p2 || 0, p1: u.p1 || 0, ...agg(u) }), need: s => s.p2 > 0, keys: s => [-s.p2, -s.p1, s.tri, s.ms], val: s => `${s.p2} 分` },
+    stat: u => ({ p2: u.p2 || 0, p1: u.p1 || 0, ...agg(u) }), need: s => s.p2 > 0, keys: s => [-s.p2, -s.p1, s.tri, s.ms], val: s => `${s.p2} pts` },
   { id: "week", group: "題目", name: "本週積分", desc: "這一週（台灣時間週一開始）拿到的「積分＋猜得少加分」，每週一歸零。同分比誰先完成。",
-    stat: u => ({ v: u.wk === weekKey(Date.now()) ? u.p2w || 0 : 0 }), need: s => s.v > 0, keys: s => [-s.v], val: s => `${s.v} 分` },
+    stat: u => ({ v: u.wk === weekKey(Date.now()) ? u.p2w || 0 : 0 }), need: s => s.v > 0, keys: s => [-s.v], val: s => `${s.v} pts` },
   { id: "month", group: "題目", name: "本月積分", desc: "這個月拿到的「積分＋猜得少加分」，每月 1 號歸零。同分比誰先完成。",
-    stat: u => ({ v: u.mo === monthKey(Date.now()) ? u.p2m || 0 : 0 }), need: s => s.v > 0, keys: s => [-s.v], val: s => `${s.v} 分` },
-  countBoard("solved", "總答對題數", RULES, DIFFS, "Free、Locked、Strict 全部難度加起來"),
-  ...DIFFS.map(d => countBoard(`d_${d}`, `${DIFF_NAME[d]} 題數`, RULES, [d], `三種規則的 ${DIFF_NAME[d]} 加起來`)),
-  ...RULES.map(r => countBoard(`r_${r}`, `${MODE_NAME[r]} 題數`, [r], DIFFS, `${MODE_NAME[r]} 三種難度加起來`)),
-  ...RULES.flatMap(r => DIFFS.map(d => countBoard(`t_${r}_${d}`, `${MODE_NAME[r]} · ${DIFF_NAME[d]} 題數`, [r], [d], `只算 ${MODE_NAME[r]} · ${DIFF_NAME[d]} `))),
+    stat: u => ({ v: u.mo === monthKey(Date.now()) ? u.p2m || 0 : 0 }), need: s => s.v > 0, keys: s => [-s.v], val: s => `${s.v} pts` },
+  ...countBoard("solved", "總答對題數", RULES, DIFFS, "Free、Locked、Strict 全部難度加起來"),
+  ...DIFFS.flatMap(d => countBoard(`d_${d}`, `${DIFF_NAME[d]} 題數`, RULES, [d], `三種規則的 ${DIFF_NAME[d]} 加起來`)),
+  ...RULES.flatMap(r => countBoard(`r_${r}`, `${MODE_NAME[r]} 題數`, [r], DIFFS, `${MODE_NAME[r]} 三種難度加起來`)),
+  ...RULES.flatMap(r => DIFFS.flatMap(d => countBoard(`t_${r}_${d}`, `${MODE_NAME[r]} · ${DIFF_NAME[d]} 題數`, [r], [d], `只算 ${MODE_NAME[r]} · ${DIFF_NAME[d]} `))),
   { id: "avg", group: "題目", name: "平均猜幾次", desc: "每題平均猜幾次（沒猜到算用掉的 6 次），至少答對 20 題才上榜。越少越前面；同平均比答對題數多，再比誰先完成。",
-    stat: u => { const s = agg(u); return { ...s, avg: s.tri / (s.pl || 1) }; }, need: s => s.wo >= 20, keys: s => [s.avg, -s.wo], val: s => `平均 ${s.avg.toFixed(2)} 次 · ${s.wo} 題` },
+    stat: u => { const s = agg(u); return { ...s, avg: s.tri / (s.pl || 1) }; }, need: s => s.pl >= 5, keys: s => [s.avg, -s.pl], val: s => `avg ${s.avg.toFixed(2)} · ${s.wo} solved` },
   { id: "rate", group: "題目", name: "勝率", desc: "答對題數 ÷ 玩完的題數，至少玩完 20 題才上榜。同勝率比玩的題數多，再比總次數少、誰先完成。",
-    stat: u => { const s = agg(u); return { ...s, rate: s.wo / (s.pl || 1) }; }, need: s => s.pl >= 20, keys: s => [-s.rate, -s.pl, s.tri], val: s => `${Math.round(s.rate * 1000) / 10}% · ${s.pl} 題` },
+    stat: u => { const s = agg(u); return { ...s, rate: s.wo / (s.pl || 1) }; }, need: s => s.pl >= 5, keys: s => [-s.rate, -s.pl, s.tri], val: s => `${Math.round(s.rate * 1000) / 10}% · ${s.pl} played` },
   { id: "speed", group: "題目", name: "平均速度", desc: "每題平均花多少時間（從第一次輸入算起），至少答對 20 題才上榜。越快越前面；同速度比答對題數多，再比誰先完成。",
-    stat: u => { const s = agg(u); return { ...s, sp: s.ms / (s.pl || 1) }; }, need: s => s.wo >= 20 && s.ms > 0, keys: s => [s.sp, -s.wo], val: s => `每題 ${fmtMs(s.sp)} · ${s.wo} 題` },
+    stat: u => { const s = agg(u); return { ...s, sp: s.ms / (s.pl || 1) }; }, need: s => s.pl >= 5 && s.ms > 0, keys: s => [s.sp, -s.pl], val: s => `avg ${fmtMs(s.sp)} · ${s.wo} solved` },
   { id: "nstreak", group: "題目", name: "連勝", desc: "Free、Locked、Strict 的題目，照完成的順序連續答對幾題（不算 Daily）。同連勝比最長連勝紀錄，再比誰先完成。",
-    stat: u => ({ ns: u.ns || 0, nb: u.nb || 0 }), need: s => s.ns > 0, keys: s => [-s.ns, -s.nb], val: s => `${s.ns} 題` },
+    stat: u => ({ ns: u.ns || 0, nb: u.nb || 0 }), need: s => s.ns > 0, keys: s => [-s.ns, -s.nb], val: s => `${s.ns} in a row` },
 ];
 let lbBoard = store.get("lbBoard", "daily"); if (!BOARDS.some(b => b.id === lbBoard)) lbBoard = "daily";
 const usersCache = { t: 0, docs: [] };
@@ -1670,7 +1891,7 @@ async function getUsers() {
 /* names: always show each player's current name from their profile row, so renaming updates old Daily scores and battles too */
 let nameMap = {};
 async function loadNames() { try { const us = await getUsers(); nameMap = {}; us.forEach(u => { if (u.name) nameMap[u.id] = u.name; }); } catch (e) {} return nameMap; }
-const nameOf = (id, fallback) => (me && id === me.uid && myName) || nameMap[id] || fallback || "玩家";
+const nameOf = (id, fallback) => (me && id === me.uid && myName) || nameMap[id] || fallback || "Player";
 /* rank a list: same keys and same finish time = shared place */
 function rankRows(board, users) {
   const rows = users.map(u => ({ u, s: board.stat(u) })).filter(r => board.need(r.s))
@@ -1687,9 +1908,26 @@ const CATS = [
   { id: "count", name: "Solved", ids: null },
   { id: "perf", name: "Skill", ids: ["avg", "rate", "speed", "nstreak"] },
 ];
-const SHORT = { daily: "Today", dstreak: "Streak", dpts: "Total", davg: "Avg guesses", pts: "Points", pts2: "Points+", week: "This week", month: "This month",
-  solved: "Total", avg: "Avg guesses", rate: "Win %", speed: "Avg time", nstreak: "Streak" };
+const SHORT = { daily: "Today", dstreak: "Streak", dpts: "Total", davg: "Avg", pts: "Points", pts2: "Points+", week: "Week", month: "Month",
+  solved: "Total", avg: "Avg", rate: "Win %", speed: "Speed", nstreak: "Streak" }; // short enough for one row of four
 const catOf = id => (CATS.find(c => c.ids && c.ids.includes(id)) || CATS[2]).id;
+/* show a long list one page at a time, as many rows as fit without scrolling, with ‹ 1 / 3 › under it */
+const pageAt = {};
+function fitPages(list, nodes, key, tail = [], most = Infinity) {
+  list.innerHTML = ""; nodes.slice(0, most).forEach(n => list.appendChild(n)); tail.forEach(n => list.appendChild(n));
+  const main = $("main"), over = main.scrollHeight - main.clientHeight;
+  if ((over <= 0 && nodes.length <= most) || nodes.length < 2) return;
+  const rowH = nodes[1].getBoundingClientRect().top - nodes[0].getBoundingClientRect().top || nodes[0].offsetHeight;
+  const tailH = tail.reduce((a, n) => a + n.offsetHeight, 0);
+  const fit = over > 0 ? Math.max(1, Math.min(most, nodes.length) - Math.ceil((over + 44) / rowH)) : most;
+  const per = Math.min(most, fit), pages = Math.ceil(nodes.length / per);
+  let pg = Math.min(pageAt[key] || 0, pages - 1); pageAt[key] = pg;
+  list.innerHTML = ""; nodes.slice(pg * per, pg * per + per).forEach(n => list.appendChild(n)); tail.forEach(n => list.appendChild(n));
+  const bar = document.createElement("div"); bar.className = "lpager";
+  bar.innerHTML = `<button type="button" class="tb" data-pg="-1"${pg ? "" : " disabled"} aria-label="Previous page">‹</button><span>${pg + 1} / ${pages}</span><button type="button" class="tb" data-pg="1"${pg < pages - 1 ? "" : " disabled"} aria-label="Next page">›</button>`;
+  bar.onclick = e => { const b = e.target.closest("[data-pg]"); if (!b || b.disabled) return; pageAt[key] = pg + +b.dataset.pg; fitPages(list, nodes, key, tail, most); if (list.id === "bActive") list.prepend(activeHead()); };
+  list.appendChild(bar);
+}
 function chip(id, label) { return `<button type="button" class="rchip${id === lbBoard ? " on" : ""}" data-board="${id}" aria-pressed="${id === lbBoard}">${label}</button>`; }
 function buildBoardSelect() {
   const cat = catOf(lbBoard);
@@ -1697,12 +1935,13 @@ function buildBoardSelect() {
   let h = "";
   if (cat === "count") {
     // two filters; together they pick one of the count boards (全部 + 全部 = every puzzle)
-    const [fd, fr] = countSel();
-    const fchip = (kind, v, label) => { const on = (kind === "d" ? fd : fr) === v; return `<button type="button" class="rchip${on ? " on" : ""}" data-f${kind}="${v}" aria-pressed="${on}">${label}</button>`; };
+    const [fd, fr, fs] = countSel();
+    const fchip = (kind, v, label) => { const on = (kind === "d" ? fd : kind === "r" ? fr : fs) === v; return `<button type="button" class="rchip${on ? " on" : ""}" data-f${kind}="${v}" aria-pressed="${on}">${label}</button>`; };
     h += `<div class="crow"><span class="clab">Level</span>${fchip("d", "", "All")}${DIFFS.map(d => fchip("d", d, DIFF_NAME[d])).join("")}</div>`;
     h += `<div class="crow"><span class="clab">Rule</span>${fchip("r", "", "All")}${RULES.map(r => fchip("r", r, MODE_NAME[r])).join("")}</div>`;
+    h += `<div class="crow"><span class="clab">Sort</span>${fchip("s", "", "Count")}${fchip("s", "g", "Avg")}${fchip("s", "t", "Speed")}</div>`;
   } else {
-    h += `<div class="crow">${CATS.find(c => c.id === cat).ids.map(id => chip(id, SHORT[id])).join("")}</div>`;
+    h += `<div class="crow cgrid">${CATS.find(c => c.id === cat).ids.map(id => chip(id, SHORT[id])).join("")}</div>`;
   }
   $("rchips").innerHTML = h;
 }
@@ -1713,29 +1952,29 @@ $("rcats").addEventListener("click", e => {
 });
 /* which difficulty / rule the current count board stands for */
 function countSel() {
-  let m;
-  if ((m = /^t_(\w+)_(\w+)$/.exec(lbBoard))) return [m[2], m[1]];
-  if ((m = /^d_(\w+)$/.exec(lbBoard))) return [m[1], ""];
-  if ((m = /^r_(\w+)$/.exec(lbBoard))) return ["", m[1]];
-  return ["", ""];
+  const [base, sort = ""] = lbBoard.split("~"); let m;
+  if ((m = /^t_(\w+)_(\w+)$/.exec(base))) return [m[2], m[1], sort];
+  if ((m = /^d_(\w+)$/.exec(base))) return [m[1], "", sort];
+  if ((m = /^r_(\w+)$/.exec(base))) return ["", m[1], sort];
+  return ["", "", sort];
 }
-const countBoardId = (d, r) => (d && r ? `t_${r}_${d}` : d ? `d_${d}` : r ? `r_${r}` : "solved");
+const countBoardId = (d, r, sort) => (d && r ? `t_${r}_${d}` : d ? `d_${d}` : r ? `r_${r}` : "solved") + (sort ? "~" + sort : "");
 $("rchips").addEventListener("click", e => {
-  const f = e.target.closest("[data-fd],[data-fr]");
+  const f = e.target.closest("[data-fd],[data-fr],[data-fs]");
   if (f) {
-    let [d, r] = countSel();
-    if (f.dataset.fd != null) d = f.dataset.fd; else r = f.dataset.fr;
-    lbBoard = countBoardId(d, r); store.set("lbBoard", lbBoard); buildBoardSelect(); renderRanks(); return;
+    let [d, r, so] = countSel();
+    if (f.dataset.fd != null) d = f.dataset.fd; else if (f.dataset.fr != null) r = f.dataset.fr; else so = f.dataset.fs;
+    lbBoard = countBoardId(d, r, so); store.set("lbBoard", lbBoard); buildBoardSelect(); renderRanks(); return;
   }
   const b = e.target.closest("[data-board]"); if (!b) return;
   lbBoard = b.dataset.board; store.set("lbBoard", lbBoard); buildBoardSelect(); renderRanks();
 });
 async function renderRanks() {
-  if (!LB_ON) return;
+  if (!LB_ON && !PREVIEW) return;
   const board = BOARDS.find(b => b.id === lbBoard) || BOARDS[0];
-  buildBoardSelect(); $("rdesc").textContent = `${board.name}：${board.desc}`;
+  buildBoardSelect(); // how each board is ordered lives in Rules · Stats
   const head = $("rhead"), list = $("rlist");
-  head.innerHTML = ""; list.textContent = fdb ? "載入中…" : lbFail ? "" : "排行榜載入中…";
+  head.innerHTML = ""; list.textContent = fdb ? "Loading…" : lbFail ? "" : "Loading…";
   if (!fdb) return;
   const tNo = todayNo();
   let rows = [], mine = null;
@@ -1745,13 +1984,13 @@ async function renderRanks() {
       const prev = document.createElement("button"), next = document.createElement("button"), lab = document.createElement("span");
       prev.type = next.type = "button"; prev.className = next.className = "tb"; prev.textContent = "‹"; next.textContent = "›";
       prev.disabled = lbDay <= 1; next.disabled = lbDay >= tNo;
-      prev.setAttribute("aria-label", "前一天"); next.setAttribute("aria-label", "後一天");
+      prev.setAttribute("aria-label", "Previous day"); next.setAttribute("aria-label", "Next day");
       prev.onclick = () => { lbDay--; renderRanks(); }; next.onclick = () => { lbDay++; renderRanks(); };
-      lab.textContent = `Daily #${lbDay} · ${dailyDate(lbDay)}${lbDay === tNo ? "（今天）" : ""}`;
+      lab.textContent = `Daily #${lbDay} · ${dailyDate(lbDay)}${lbDay === tNo ? " · Today" : ""}`;
       head.append(prev, lab, next);
       const col = fdb.collection("daily").doc(String(lbDay)).collection("scores");
       const snap = await col.orderBy("key").limit(50).get();
-      const dv = d => (d.win ? `${d.guesses} 次 · ${fmtMs(d.ms)}` : "沒猜到");
+      const dv = d => (d.win ? `${pl(d.guesses, "guess")} · ${fmtMs(d.ms)}` : "Missed");
       await loadNames();
       snap.docs.forEach((d, i) => { const x = d.data(), p = rows[i - 1]; rows.push({ id: d.id, name: nameOf(d.id, x.name), val: dv(x), key: x.key, rank: p && p.key === x.key ? p.rank : i + 1 }); });
       if (me && !rows.some(r => r.id === me.uid)) {
@@ -1763,18 +2002,19 @@ async function renderRanks() {
       rows = all.slice(0, 50);
       if (me && !rows.some(r => r.id === me.uid)) mine = all.find(r => r.id === me.uid) || null;
     }
-  } catch (e) { list.textContent = "讀取失敗，請稍後再試。"; return; }
+  } catch (e) { list.textContent = "Couldn't load. Try again later."; return; }
   list.innerHTML = "";
-  if (!rows.length && !mine) { list.textContent = board.id === "daily" ? "這一天還沒有人上榜，搶第一！" : "還沒有人上榜。"; return; }
-  const addRow = r => {
+  if (!rows.length && !mine) { list.textContent = board.id === "daily" ? "No one yet. Be the first!" : "No one yet."; return; }
+  const mkRow = r => {
     const li = document.createElement("div"); li.className = "rrow" + (me && r.id === me.uid ? " me" : "");
     const a = document.createElement("span"); a.className = "rk"; a.textContent = r.rank;
-    const b = document.createElement("span"); b.className = "rn"; b.textContent = r.name || "玩家";
+    const b = document.createElement("span"); b.className = "rn"; b.textContent = r.name || "Player";
     const c = document.createElement("span"); c.className = "rv"; c.textContent = r.val;
-    li.append(a, b, c); list.appendChild(li);
+    li.append(a, b, c); return li;
   };
-  rows.forEach(addRow);
-  if (mine) { const gap = document.createElement("div"); gap.className = "rgap"; gap.textContent = "⋯"; list.appendChild(gap); addRow(mine); }
+  const tail = []; // my own row stays under every page when I'm not on the list
+  if (mine) { const gap = document.createElement("div"); gap.className = "rgap"; gap.textContent = "⋯"; tail.push(gap, mkRow(mine)); }
+  fitPages(list, rows.map(mkRow), "rank:" + board.id + ":" + lbDay, tail);
 }
 
 /* the result box under a finished Daily: invite to sign in, or link to the board */
@@ -1783,21 +2023,21 @@ function paintResultLB() {
   el.innerHTML = "";
   if (isBattle && done && view === "game") {
     el.hidden = false;
-    const b = document.createElement("button"); b.type = "button"; b.className = "tb primary"; b.textContent = "回到對戰看結果";
+    const b = document.createElement("button"); b.type = "button"; b.className = "tb primary"; b.textContent = "Back to battle";
     b.onclick = () => { stopClock(); isBattle = false; setView("battle"); paintBattle(); }; el.appendChild(b); return;
   }
   el.hidden = !(LB_ON && fb && done && isDaily);
   if (el.hidden) return;
   if (!me) {
-    const b = document.createElement("button"); b.type = "button"; b.className = "tb"; b.textContent = "用 Google 登入，把成績放上排行榜"; b.onclick = () => (IN_APP ? setPanel("ranks") : signIn()); el.appendChild(b);
+    const b = document.createElement("button"); b.type = "button"; b.className = "tb"; b.textContent = "Sign in to join Ranks"; b.onclick = () => (IN_APP ? setPanel("ranks") : signIn()); el.appendChild(b);
   } else {
-    const b = document.createElement("button"); b.type = "button"; b.className = "tb"; b.textContent = `看 Daily #${pNo} 排行榜`;
+    const b = document.createElement("button"); b.type = "button"; b.className = "tb"; b.textContent = `Daily #${pNo} ranks`;
     b.onclick = () => { lbBoard = "daily"; lbDay = pNo; lbKeep = true; setPanel("ranks"); }; el.appendChild(b);
   }
 }
 
 /* on-screen timer: counts only while you play; paused while the page is hidden until your next key */
-const fmtClock = ms => { const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), x = String(t % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`; };
+const fmtClock = ms => { const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), x = String(t % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${String(m).padStart(2, "0")}:${x}`; };
 function paintTimer() {
   const el = $("timer"); if (!el || view !== "game") return;
   let ms = 0, state = "";
@@ -1824,7 +2064,7 @@ const BEST_NAME = { 3: "Best of 3", 5: "Best of 5", 7: "Best of 7" };
 const B = { code: "", room: null, eq: {}, res: {}, unsub: [], mk: Array(COLS).fill(""), pos: 0, err: "", busy: false };
 let isBattle = false, battleRound = 0, pendingJoin = "";
 const bNeed = () => ((B.room && B.room.bestOf) || 3) / 2 + 0.5;
-const roomRef = code => fdb.collection("rooms").doc(code);
+let roomRef = code => fdb.collection("rooms").doc(code);
 function bNote(t, ok) { const n = $("bNote"); n.textContent = t || ""; n.hidden = !t; n.className = "note " + (ok ? "ok" : "err"); }
 
 /* who won one round: lower score (guesses, 7 if not solved) wins, then less time; both unsolved or identical = no result */
@@ -1837,9 +2077,11 @@ function roundWinner(a, b) {
   return "draw";
 }
 /* everything about the match, from my point of view */
-function bState() {
-  const room = B.room; if (!room || !me) return null;
-  const mine = me.uid, opp = room.host === mine ? room.guest : room.host;
+function bState() { return me ? battleState(B.room, B.eq, B.res, me.uid) : null; }
+function battleState(room, EQ, RES, mine) {
+  if (!room) return null;
+  const B = { room, eq: EQ, res: RES }; // same shape as the live battle, so the code below reads the same
+  const opp = room.host === mine ? room.guest : room.host;
   const rounds = []; let myW = 0, opW = 0, r = 1;
   while (B.res[`${r}_${mine}`] && opp && B.res[`${r}_${opp}`]) {
     const a = B.res[`${r}_${mine}`], b = B.res[`${r}_${opp}`], w = roundWinner(a, b);
@@ -1847,7 +2089,7 @@ function bState() {
     rounds.push({ r, a, b, w, myEq: B.eq[`${r}_${mine}`], opEq: B.eq[`${r}_${opp}`] });
     r++;
   }
-  const need = bNeed(), over = myW >= need || opW >= need;
+  const need = (room.bestOf || 3) / 2 + 0.5, over = myW >= need || opW >= need;
   let phase;
   if (!opp) phase = "join";
   else if (over) phase = "over";
@@ -1864,7 +2106,7 @@ function openBattle(code) {
   closeBattle();
   B.code = code; store.set("battle", code);
   B.mk = Array(COLS).fill(""); B.pos = 0; B.err = "";
-  const fail = e => { bNote(e && e.code === "permission-denied" ? "讀不到對戰資料，可能是資料庫規則還沒更新。" : "連線中斷，請重新整理。"); };
+  const fail = e => { bNote(e && e.code === "permission-denied" ? "Couldn't load the battle (the database refused it)." : "Connection lost. Please reload."); };
   B.unsub.push(roomRef(code).onSnapshot(d => { B.room = d.exists ? d.data() : null; paintBattle(); }, fail));
   B.unsub.push(roomRef(code).collection("eq").onSnapshot(s => { B.eq = {}; s.forEach(d => (B.eq[d.id] = d.data())); paintBattle(); }, fail));
   B.unsub.push(roomRef(code).collection("res").onSnapshot(s => { B.res = {}; s.forEach(d => (B.res[d.id] = d.data())); paintBattle(); }, fail));
@@ -1876,7 +2118,7 @@ async function createBattle() {
   if (!me) return;
   const best = +((document.querySelector('input[name="bBest"]:checked') || {}).value || 3);
   const rl = (document.querySelector('input[name="bRule"]:checked') || {}).value || "free";
-  bNote("建立中…", true);
+  bNote("Creating…", true);
   try {
     let code = "";
     for (let i = 0; i < 5 && !code; i++) {
@@ -1885,32 +2127,32 @@ async function createBattle() {
     }
     await roomRef(code).set({ host: me.uid, hostName: myName.slice(0, 40), guest: null, guestName: "", bestOf: best, rule: rl, at: fb.firestore.FieldValue.serverTimestamp() });
     bNote(""); openBattle(code);
-  } catch (e) { bNote(e && e.code === "permission-denied" ? "建立失敗：資料庫規則還沒更新。" : "建立失敗，請稍後再試。"); }
+  } catch (e) { bNote(e && e.code === "permission-denied" ? "Couldn't create the room (the database refused it)." : "Couldn't create the room. Try again later."); }
 }
 async function joinBattle(code) {
   code = (code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-  if (code.length !== 6) { bNote("房間代碼是 6 個字元。"); return; }
-  if (!me) { pendingJoin = code; setPanel("challenge"); bNote("請先登入，登入後會自動加入。", true); return; }
-  bNote("加入中…", true);
+  if (code.length !== 6) { bNote("Room codes are 6 characters."); return; }
+  if (!me) { pendingJoin = code; setPanel("challenge"); bNote("Sign in first. You'll join right after.", true); return; }
+  bNote("Joining…", true);
   try {
     const d = await roomRef(code).get();
-    if (!d.exists) { bNote("找不到這個房間，確認代碼有沒有打錯。"); return; }
+    if (!d.exists) { bNote("No room with that code. Check for typos."); return; }
     const r = d.data();
     if (r.host !== me.uid && r.guest !== me.uid) {
-      if (r.guest) { bNote("這個房間已經有兩個人了。"); return; }
+      if (r.guest) { bNote("This room is already full."); return; }
       await roomRef(code).update({ guest: me.uid, guestName: myName.slice(0, 40) });
     }
     bNote(""); pendingJoin = ""; openBattle(code);
-  } catch (e) { bNote(e && e.code === "permission-denied" ? "加入失敗：可能房間剛被別人加入，或資料庫規則還沒更新。" : "加入失敗，請稍後再試。"); }
+  } catch (e) { bNote(e && e.code === "permission-denied" ? "Couldn't join. Someone may have just taken the spot." : "Couldn't join. Try again later."); }
 }
 async function submitBattleEq() {
   const st = bState(); if (!st || st.phase !== "set" || B.busy) return;
   const s = B.mk.join("");
-  if (B.mk.some(c => !c)) { B.err = "要填滿 9 格"; return paintBattle(); }
+  if (B.mk.some(c => !c)) { B.err = "Fill all 9 cells"; return paintBattle(); }
   const err = validate(s); if (err) { B.err = err; return paintBattle(); }
   B.busy = true; B.err = "";
   try { await roomRef(B.code).collection("eq").doc(`${st.r}_${st.mine}`).set({ by: st.mine, r: st.r, eq: s }); B.mk = Array(COLS).fill(""); B.pos = 0; }
-  catch (e) { B.err = "送出失敗，請再試一次。"; }
+  catch (e) { B.err = "Couldn't send. Try again."; }
   B.busy = false; paintBattle();
 }
 function solveBattle() {
@@ -1932,55 +2174,64 @@ async function postBattleResult() {
 
 const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fineClock = ms => { const t = Math.floor(ms / 100); return `${Math.floor(t / 600)}:${String(Math.floor(t / 10) % 60).padStart(2, "0")}.${t % 10}`; };
-const resTxt = x => (x ? (x.w ? `${x.g} 次 · ${fineClock(x.ms)}` : `沒猜到 · ${fineClock(x.ms)}`) : "—");
+const resTxt = x => (x ? (x.w ? `${x.g} ${x.g === 1 ? "guess" : "guesses"} · ${fineClock(x.ms)}` : `Missed · ${fineClock(x.ms)}`) : "—");
 const eqTxt = e => (e ? [...e.eq].map(show).join("") : "");
+const CROWN = `<svg class="crown" viewBox="0 0 24 18" aria-label="winner"><path d="M2 6l5 4 5-8 5 8 5-4-2 11H4z" fill="currentColor"/><circle cx="2" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="2" r="2" fill="currentColor"/><circle cx="22" cy="5" r="2" fill="currentColor"/></svg>`;
+function battleHead(st, room, code) { // the score card; a crown over the winner once it's over
+  const iWon = st.phase === "over" && st.myW > st.opW, theyWon = st.phase === "over" && st.opW > st.myW;
+  return `<div class="bhead">
+      <div class="bp me"><span class="bn">${iWon ? CROWN : ""}${esc(st.myName || "You")}</span><span class="bs">${st.myW}</span></div>
+      <div class="bmid"><b>${BEST_NAME[room.bestOf] || ""}</b><span>${MODE_NAME[room.rule] || ""}</span><span class="bcode">Room ${esc(code)}</span></div>
+      <div class="bp"><span class="bs">${st.opW}</span><span class="bn">${theyWon ? CROWN : ""}${esc(st.opName || "Waiting…")}</span></div>
+    </div>`;
+}
+function roundsHtml(st, plain) {
+  return (plain ? `<div><div class="bhist">` : `<div class="bcard"><h3>Rounds</h3><div class="bhist">`) + st.rounds.slice().reverse().map(x =>
+    `<div class="bround ${x.w === "a" ? "win" : x.w === "b" ? "lose" : "draw"}">
+      <div class="brt">Round ${x.r} · ${x.w === "a" ? "You won" : x.w === "b" ? "They won" : "Draw (doesn't count)"}</div>
+      <div class="brl"><span>You</span><b>${resTxt(x.a)}</b><code>${esc(eqTxt(x.opEq))}</code></div>
+      <div class="brl"><span>Them</span><b>${resTxt(x.b)}</b><code>${esc(eqTxt(x.myEq))}</code></div>
+    </div>`).join("") + `</div></div>`;
+}
 function paintBattle() {
   if (view !== "battle") { paintResultLB(); return; }
   const el = $("battle");
-  if (!B.room) { el.innerHTML = `<div class="bcard"><p>${B.code ? "載入對戰中…（如果一直沒出現，可能是房間不存在）" : ""}</p><button type="button" class="tb" data-bact="leave">Back</button></div>`; applyLayout(); return; }
+  if (!B.room) { el.innerHTML = `<div class="bcard"><p>${B.code ? "Loading… If nothing shows up, the room may not exist." : ""}</p><button type="button" class="tb" data-bact="leave">Back</button></div>`; applyLayout(); return; }
   const st = bState(); if (!st) return;
+  if (st.phase === "over") { // finished: it becomes a record, shown in History with the sub-tabs back
+    const code = B.code; battleData[code] = { room: B.room, eq: { ...B.eq }, res: { ...B.res } };
+    closeBattle(); store.set("battle", ""); histTab = "battles"; setPanel("history"); showBattleDetail(code); return;
+  }
   const room = B.room, link = SHARE + "#b-" + B.code;
-  let h = `<div class="bhead">
-      <div class="bp me"><span class="bn">${esc(st.myName || "你")}</span><span class="bs">${st.myW}</span></div>
-      <div class="bmid"><b>${BEST_NAME[room.bestOf] || ""}</b><span>${MODE_NAME[room.rule] || ""} 規則</span><span class="bcode">房間 ${B.code}</span></div>
-      <div class="bp"><span class="bs">${st.opW}</span><span class="bn">${esc(st.opName || "等待中")}</span></div>
-    </div>`;
+  let h = battleHead(st, room, B.code);
   if (st.phase === "join") {
-    h += `<div class="bcard"><h3>等朋友加入</h3><p>把房間代碼或連結傳給朋友，他打開後按「Battle」輸入代碼就能加入。</p>
+    h += `<div class="bcard"><h3>Waiting for a friend</h3><p>Send the room code or link.</p>
       <div class="codeout">${B.code}</div>
       <div class="shrow"><input id="bLink" type="text" readonly value="${esc(link)}" aria-label="對戰連結"><button type="button" class="tb primary" data-bact="copy">Copy link</button></div>
       <p class="note" id="bCopyNote"></p></div>`;
-  } else if (st.phase === "over") {
-    const iWon = st.myW > st.opW;
-    h += `<div class="bcard bover ${iWon ? "win" : "lose"}"><h3>${iWon ? "你贏了！" : "對手贏了"}</h3><p>最終比分 ${st.myW} : ${st.opW}</p>
-      <div class="inrow"><button type="button" class="tb primary" data-bact="lobby">Rematch</button><button type="button" class="tb" data-bact="leave">Back</button></div></div>`;
   } else {
     h += `<div class="bcard"><h3>Round ${st.r}</h3>`;
     if (st.phase === "set") {
-      h += `<p>出一題給對手猜（要是成立的等式）。用下面的按鍵輸入，點格子可以改那一格。</p>
+      h += `<p>Set a puzzle for your opponent — it must be a true equation.</p>
         <div class="row" id="bRow">${B.mk.map((c, i) => `<div class="tile pick${c ? " filled" : ""}${i === B.pos ? " cur" : ""}" data-bt="${i}">${c ? esc(show(c)) : ""}</div>`).join("")}</div>
         ${B.err ? `<p class="note err">${esc(B.err)}</p>` : ""}
         <div class="inrow"><button type="button" class="tb" data-bact="clear">Clear</button><button type="button" class="tb primary" data-bact="sendEq"${B.busy ? " disabled" : ""}>Send</button></div>`;
     } else if (st.phase === "waitEq") {
-      h += `<p>你的題目送出了：<code>${esc(eqTxt(B.eq[`${st.r}_${st.mine}`]))}</code></p><p class="bwait">等對手出題…</p>`;
+      h += `<p>Your puzzle: <code>${esc(eqTxt(B.eq[`${st.r}_${st.mine}`]))}</code></p><p class="bwait">Waiting for your opponent's puzzle…</p>`;
     } else if (st.phase === "solve") {
       const started = store.get(`p:battle:${B.code}:${st.r}`, null);
-      h += `<p>兩邊都出好題了，換你猜對手的題目。計時從你按下第一個鍵開始。</p><button type="button" class="tb primary big" data-bact="solve">${started ? "Resume" : "Start"}</button>`;
+      h += `<p>Your turn: solve your opponent's puzzle. The clock starts at your first key.</p><button type="button" class="tb primary big" data-bact="solve">${started ? "Resume" : "Start"}</button>`;
     } else if (st.phase === "waitRes") {
-      h += `<p>你猜完了：<b>${resTxt(B.res[`${st.r}_${st.mine}`])}</b></p><p class="bwait">等對手猜完…</p>`;
+      h += `<p>Your result: <b>${resTxt(B.res[`${st.r}_${st.mine}`])}</b></p><p class="bwait">Waiting for your opponent…</p>`;
     }
     h += `</div>`;
   }
-  if (st.rounds.length) {
-    h += `<div class="bcard"><h3>Rounds</h3><div class="bhist">` + st.rounds.slice().reverse().map(x =>
-      `<div class="bround ${x.w === "a" ? "win" : x.w === "b" ? "lose" : "draw"}">
-        <div class="brt">第 ${x.r} 回合 · ${x.w === "a" ? "你贏" : x.w === "b" ? "對手贏" : "平手，不算"}</div>
-        <div class="brl"><span>你</span><b>${resTxt(x.a)}</b><code>${esc(eqTxt(x.opEq))}</code></div>
-        <div class="brl"><span>對手</span><b>${resTxt(x.b)}</b><code>${esc(eqTxt(x.myEq))}</code></div>
-      </div>`).join("") + `</div><p class="note">每行最後是那個人猜的題目。</p></div>`;
-  }
-  h += `<div class="inrow bfoot"><button type="button" class="tb" data-bact="leave">離開（之後可以從「Battle」回來）</button></div>`;
+  if (st.rounds.length && st.phase !== "set") h += roundsHtml(st);
+  h += `<div class="inrow bfoot"><button type="button" class="tb" data-bact="leave">Back</button></div>`; // back to the Battle page; the room keeps going
   el.innerHTML = h;
+  frameRow($("bRow"), B.mk);
+  const hist = el.querySelector(".bhist"); // many rounds: pages instead of scrolling
+  if (hist) fitPages(hist, [...hist.children], "rounds:" + B.code + ":" + st.rounds.length, [], 3);
   applyLayout();
 }
 $("battle").addEventListener("click", e => {
@@ -1991,30 +2242,28 @@ $("battle").addEventListener("click", e => {
   if (a === "sendEq") submitBattleEq();
   else if (a === "clear") { B.mk = Array(COLS).fill(""); B.pos = 0; B.err = ""; paintBattle(); }
   else if (a === "solve") solveBattle();
-  else if (a === "leave") { closeBattle(); showPicker(); }
+  else if (a === "leave") { closeBattle(); setPanel("challenge"); }
   else if (a === "lobby") { closeBattle(); store.set("battle", ""); showPicker(); setPanel("challenge"); }
   else if (a === "copy") {
     const inp = $("bLink"), n = $("bCopyNote");
-    const fb2 = () => { inp.focus(); inp.select(); n.textContent = "已選取連結，請手動複製。"; };
-    try { navigator.clipboard.writeText(inp.value).then(() => { n.textContent = "已複製連結！"; }, fb2); } catch (er) { fb2(); }
+    const fb2 = () => { inp.focus(); inp.select(); n.textContent = "Link selected. Copy it by hand."; };
+    try { navigator.clipboard.writeText(inp.value).then(() => { n.textContent = "Copied ✓"; }, fb2); } catch (er) { fb2(); }
   }
 });
 /* the lobby inside the 對戰 panel */
 function renderLobby() {
   const acct = $("bAcct"), lobby = $("bLobby"); acct.innerHTML = "";
-  if (!LB_ON) { acct.innerHTML = `<p class="note">對戰要連線，只能在網站版（leezhi1019.github.io/ninequal）玩。</p>`; lobby.hidden = true; return; }
-  if (!fb) { acct.innerHTML = `<p class="note">${lbFail ? "連不上伺服器，請檢查網路後重新整理。" : "載入中…"}</p>`; lobby.hidden = true; return; }
+  if (!LB_ON && !PREVIEW) { acct.innerHTML = `<p class="note">Battles only work on the website (leezhi1019.github.io/ninequal).</p>`; lobby.hidden = true; return; }
+  if (!fb) { acct.innerHTML = `<p class="note">${lbFail ? "Can't reach the server. Check your connection and reload." : "Loading…"}</p>`; lobby.hidden = true; return; }
   if (!me) {
-    const p = document.createElement("p"); p.className = "note"; p.textContent = "對戰要先用 Google 登入，雙方都要登入。";
+    const p = document.createElement("p"); p.className = "note"; p.textContent = "Both players need to sign in with Google.";
     if (IN_APP) acct.append(p, inAppBox());
     else { const b = document.createElement("button"); b.type = "button"; b.className = "tb primary"; b.textContent = "Sign in with Google"; b.onclick = signIn; acct.append(p, b); }
     lobby.hidden = false; $("bCreate").disabled = true; return;
   }
   $("bCreate").disabled = false; lobby.hidden = false;
   const last = store.get("battle", "");
-  $("bResume").innerHTML = last ? `<button type="button" class="tb primary" id="bResumeBtn">回到對戰（房間 ${esc(last)}）</button>` : "";
-  if (last) $("bResumeBtn").onclick = () => joinBattle(last);
-  loadHistory();
+  loadHistory(); // the battles still going are listed under the join box
 }
 /* past battles: every room I'm in, newest first, with the score worked out from its rounds */
 const histCache = { t: 0, uid: "", rows: [] };
@@ -2030,7 +2279,7 @@ function tallyRooms(res, mine, opp, bestOf) {
 async function loadHistory(force) {
   const box = $("bHistory"), sum = $("bSum"); if (!me || !fdb) return;
   if (!force && histCache.uid === me.uid && Date.now() - histCache.t < 30000) return paintHistory();
-  box.innerHTML = `<p class="note">載入中…</p>`; sum.textContent = "";
+  box.innerHTML = `<p class="note">Loading…</p>`; sum.textContent = "";
   try {
     const [h, g] = await Promise.all([
       fdb.collection("rooms").where("host", "==", me.uid).limit(30).get(),
@@ -2053,24 +2302,174 @@ async function loadHistory(force) {
     rows.sort((p, q) => q.at - p.at);
     histCache.t = Date.now(); histCache.uid = me.uid; histCache.rows = rows;
     paintHistory();
-  } catch (e) { box.innerHTML = `<p class="note err">讀不到對戰紀錄${e && e.code === "permission-denied" ? "（資料庫規則可能還沒更新）" : ""}。</p>`; }
+  } catch (e) { box.innerHTML = `<p class="note err">Couldn't load your battles${e && e.code === "permission-denied" ? " (the database refused it)" : ""}.</p>`; }
+}
+/* ---------- History: Battles / Solving / Created ---------- */
+let histTab = "created"; // same order as Create | Battle above, then Solving
+const fDay = ms => { if (!ms) return ""; const d = new Date(ms + 8 * 3600e3); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
+function showHist(t) {
+  histTab = t;
+  document.querySelectorAll("#hTabs [data-ht]").forEach(b => b.classList.toggle("on", b.dataset.ht === t));
+  $("hBattles").hidden = t !== "battles"; $("hSolveWrap").hidden = t !== "solving"; $("hCreated").hidden = t !== "created";
+  if (t === "battles") { $("hDetail").hidden = true; $("hList").hidden = false; loadHistory(); } else if (t === "solving") { $("sDetail").hidden = true; $("hSolving").hidden = false; paintSolving(); } else loadCreated();
+}
+// tabs inside a Rules page (Party: Create / Battle / History, Stats: Mine / Daily / …): show that page's matching list
+["rpTabs", "rrTabs"].forEach(id => $(id).onclick = e => { const b = e.target.closest("[data-rr]"); if (!b) return;
+  const sec = $(id).parentElement;
+  $(id).querySelectorAll("[data-rr]").forEach(x => x.classList.toggle("on", x === b));
+  sec.querySelectorAll("ul[data-rr]").forEach(u => (u.hidden = u.dataset.rr !== b.dataset.rr));
+});
+$("hTabs").onclick = e => { const b = e.target.closest("[data-ht]"); if (b) showHist(b.dataset.ht); };
+// friend puzzles you opened: unfinished first, then the rest, newest first
+function paintSolving() {
+  const box = $("hSolving"), rows = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i) || "", m = /^p:friend:(.+)$/.exec(k); if (!m) continue;
+      const d = decodeCode(m[1]), rec = store.get(k, null); if (!d || !rec) continue;
+      const g = (rec.g || []).length; if (!g && !(rec.c || []).some(Boolean) && !rec.t) continue;
+      rows.push({ key: m[1], s: d.s, r: d.r, g, t: rec.t || 0, w: !!rec.w, at: rec.t || rec.st || 0, meta: store.get("fmeta:" + m[1], {}) });
+    }
+  } catch (e) {}
+  rows.sort((a, b) => (!!a.t - !!b.t) || b.at - a.at);
+  if (!rows.length) { box.innerHTML = `<p class="note">No friend puzzles yet.</p>`; return; }
+  const card = x => {
+    const st = !x.t ? "live" : x.w ? "win" : "lose", el = document.createElement("button");
+    el.type = "button"; el.className = "bitem " + st; el.dataset.fk = x.key;
+    el.innerHTML = `<span class="bi-l"><b></b><small>${esc([fDay(x.at), MODE_NAME[x.r]].filter(Boolean).join(" · "))}</small></span><span class="bi-r"><b>${!x.t ? x.g + " / 6" : x.w ? x.g + " / 6" : "X / 6"}</b><small>${{ live: "Playing", win: "Solved", lose: "Missed" }[st]}</small></span>`;
+    el.querySelector("b").textContent = x.meta.name ? "From " + x.meta.name : "Friend puzzle";
+    return el;
+  };
+  fitPages(box, rows.map(card), "solving", [], 5);
+}
+$("hSolving").addEventListener("click", e => { const b = e.target.closest("[data-fk]"); if (b) showSolveDetail(b.dataset.fk); });
+// the same text as Share after a game: label, result, time, the coloured rows, the link
+function solveShare(key) {
+  const d = decodeCode(key), rec = store.get("p:friend:" + key, {}), meta = store.get("fmeta:" + key, {});
+  const grid = (rec.g || []).map(g => score(g, d.s).map(c => EMO[c]).join("")).join("\n");
+  return `Ninequal Friend · ${MODE_NAME[d.r]} ${rec.w ? (rec.g || []).length : "X"}/6 ⏱${fmtClock(recMs(rec))}\n${grid}\n${SHARE + (meta.code ? "#p-" + meta.code : "#q-" + key)}`;
+}
+// a friend puzzle, shown inside History: who sent it, your rows so far, and the result (or Continue)
+function showSolveDetail(key) {
+  const d = decodeCode(key), rec = store.get("p:friend:" + key, null), meta = store.get("fmeta:" + key, {}); if (!d || !rec) return;
+  const rows = rec.g || [], fin = !!rec.t, ms = recMs(rec);
+  let h = `<div class="from sfrom"><div class="fromname"></div><div class="frommsg"></div><span class="fromrule">${esc(MODE_NAME[d.r] || "Free")}</span></div><div class="board minib">`;
+  for (let r = 0; r < ROWS; r++) {
+    const g = rows[r];
+    if (!g) { h += `<div class="row">` + `<div class="tile"></div>`.repeat(COLS) + `</div>`; continue; }
+    const res = score(g, d.s);
+    h += `<div class="row ${validate(g) === null ? "ok" : "no"}">` + [...g].map((c, i) => `<div class="tile ${res[i]}">${esc(show(c))}</div>`).join("") + `</div>`;
+  }
+  h += `</div><div class="sres">${!fin ? `<span>Playing · ${rows.length} / 6</span><button type="button" class="tb primary" data-scont="${esc(key)}">Continue</button>`
+    : (rec.w ? `<span class="okm">Solved in ${rows.length}</span><span>⏱ ${fmtClock(ms)}</span>` : `<span class="nom">Missed</span><span>Answer <code>${esc([...d.s].map(show).join(""))}</code></span>`) + `<button type="button" class="tb" data-sshare="${esc(key)}">Share</button>`}</div>` + (fin ? `<pre class="sharetext"></pre>` : "");
+  const box = $("sDetail"); box.innerHTML = h; $("hSolving").hidden = true; box.hidden = false;
+  box.querySelector(".fromname").textContent = meta.name ? "From " + meta.name : "Friend puzzle";
+  box.querySelector(".frommsg").textContent = meta.msg ? "“" + meta.msg + "”" : "";
+  const pre = box.querySelector(".sharetext"); if (pre) pre.textContent = solveShare(key); // what Share copies, shown below
+  fitMini(box);
+}
+// shrink the mini board until the whole page fits without scrolling
+// sized for the worst case (6 rows of share text) so every puzzle shows the board at the same size
+function fitMini(box) {
+  const b = box.querySelector(".minib"), m = document.querySelector(".main"); if (!b || !m) return;
+  let pre = box.querySelector(".sharetext"), temp = !pre;
+  if (temp) { pre = document.createElement("pre"); pre.className = "sharetext"; box.appendChild(pre); }
+  const real = pre.textContent, link = SHARE + "#p-XXXXXX";
+  pre.textContent = "Ninequal Friend · Strict X/6 ⏱00:00\n" + Array(6).fill("🟥".repeat(9)).join("\n") + "\n" + link;
+  b.style.width = "";
+  for (let w = b.offsetWidth; m.scrollHeight > m.clientHeight && w > 150; w -= 8) b.style.width = w - 8 + "px";
+  if (temp) pre.remove(); else pre.textContent = real;
+}
+$("sDetail").addEventListener("click", e => {
+  const sh = e.target.closest("[data-sshare]");
+  if (sh) return copyBtn(sh, solveShare(sh.dataset.sshare), "Share");
+  const c = e.target.closest("[data-scont]"); if (!c) return;
+  const d = decodeCode(c.dataset.scont), meta = store.get("fmeta:" + c.dataset.scont, {}); if (!d) return;
+  startFriend(d.s, d.r, meta.name || "", meta.msg || ""); curPuzCode = meta.code || "";
+});
+// puzzles you made: stored in the database under their code, so they follow your account
+const madeCache = { t: 0, uid: "", rows: [] };
+async function loadCreated() {
+  const box = $("hCreated");
+  if (!me || !fdb) { box.innerHTML = ""; return; }
+  if (!(madeCache.uid === me.uid && Date.now() - madeCache.t < 30000)) {
+    box.innerHTML = `<p class="note">Loading…</p>`;
+    try {
+      if (PREVIEW) madeCache.rows = Object.entries(previewPuz).map(([code, x]) => ({ code, at: Date.now(), ...x })).sort((a, b) => b.at - a.at);
+      else {
+        const snap = await fdb.collection("puzzles").where("by", "==", me.uid).limit(100).get();
+        madeCache.rows = snap.docs.map(d => ({ code: d.id, ...d.data(), at: d.data().at && d.data().at.toMillis ? d.data().at.toMillis() : 0 })).sort((a, b) => b.at - a.at);
+      }
+      madeCache.uid = me.uid; madeCache.t = Date.now();
+    } catch (e) { box.innerHTML = `<p class="note err">Couldn't load your puzzles.</p>`; return; }
+  }
+  const rows = madeCache.rows;
+  if (!rows.length) { box.innerHTML = `<p class="note">You haven't created a puzzle yet.</p>`; return; }
+  const card = x => {
+    const el = document.createElement("div"); el.className = "bitem made"; el.dataset.code = x.code;
+    el.innerHTML = `<span class="bi-l"><b class="mono"></b><small></small></span><button type="button" class="tb primary" data-copy="${esc(x.code)}">Copy link</button>`;
+    el.querySelector("b").textContent = [...x.eq].map(show).join("");
+    el.querySelector("small").textContent = [fDay(x.at), MODE_NAME[x.rule], x.code, x.msg ? "“" + x.msg + "”" : ""].filter(Boolean).join(" · ");
+    return el;
+  };
+  fitPages(box, rows.map(card), "created", [], 5);
+}
+$("hCreated").addEventListener("click", e => {
+  const c = e.target.closest("[data-copy]");
+  if (c) return copyBtn(c, SHARE + "#p-" + c.dataset.copy, "Copy link");
+  const card = e.target.closest("[data-code]"); if (!card) return;
+  const x = madeCache.rows.find(r => r.code === card.dataset.code); if (!x) return;
+  // back into Create, ready to send again (change the message and Generate for a new code)
+  mk = [...x.eq]; mpos = COLS - 1;
+  const rb = document.querySelector(`input[name="makeRule"][value="${x.rule}"]`); if (rb) { rb.checked = true; rb.dispatchEvent(new Event("change", { bubbles: true })); }
+  $("makeName").value = x.name || ""; $("makeMsg").value = x.msg || ""; $("makeOut").hidden = true;
+  setPanel("maker"); renderMaker();
+});
+function histCard(r) {
+  const day = ms => { if (!ms) return ""; const d = new Date(ms + 8 * 3600e3); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
+  const state = !r.opp ? "wait" : r.over ? (r.a > r.b ? "win" : "lose") : "live";
+  const tag = { wait: "Waiting", win: "Won", lose: "Lost", live: "Playing" }[state];
+  const t = document.createElement("div");
+  t.innerHTML = `<button type="button" class="bitem ${state}" data-hroom="${esc(r.code)}">
+      <span class="bi-l"><b>${r.opp ? "vs " + esc(r.oppName || "Player") : "Room " + esc(r.code)}</b><small>${esc([day(r.at), BEST_NAME[r.bestOf], MODE_NAME[r.rule]].filter(Boolean).join(" · "))}</small></span>
+      <span class="bi-r"><b>${r.opp ? `${r.a} : ${r.b}` : "—"}</b><small>${tag}</small></span>
+    </button>`;
+  return t.firstElementChild;
 }
 function paintHistory() {
   const box = $("bHistory"), sum = $("bSum"), rows = histCache.rows;
   const done = rows.filter(r => r.over), w = done.filter(r => r.a > r.b).length;
-  sum.textContent = done.length ? `總戰績 ${w} 勝 ${done.length - w} 敗` : "";
-  if (!rows.length) { box.innerHTML = `<p class="note">還沒有對戰紀錄，建立一場吧！</p>`; return; }
-  const day = ms => { if (!ms) return ""; const d = new Date(ms + 8 * 3600e3); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
-  box.innerHTML = rows.map(r => {
-    const state = !r.opp ? "wait" : r.over ? (r.a > r.b ? "win" : "lose") : "live";
-    const tag = { wait: "等人加入", win: "你贏", lose: "對手贏", live: "進行中" }[state];
-    return `<button type="button" class="bitem ${state}" data-hroom="${esc(r.code)}">
-      <span class="bi-l"><b>${r.opp ? "vs " + esc(r.oppName || "玩家") : "房間 " + esc(r.code)}</b><small>${esc([day(r.at), BEST_NAME[r.bestOf], MODE_NAME[r.rule]].filter(Boolean).join(" · "))}</small></span>
-      <span class="bi-r"><b>${r.opp ? `${r.a} : ${r.b}` : "—"}</b><small>${tag}</small></span>
-    </button>`;
-  }).join("");
+  sum.textContent = done.length ? `Record: ${w} W · ${done.length - w} L` : "";
+  // finished battles only; the ones still going live under Battle · In progress
+  if (!done.length) box.innerHTML = `<p class="note">No finished battles yet.</p>`;
+  else fitPages(box, done.map(histCard), "hist", [], 5);
+  // Battle tab: every room still going (or waiting for a friend), tap to carry on
+  const act = $("bActive"), live = rows.filter(r => !r.over);
+  if (!live.length) { act.innerHTML = ""; return; }
+  fitPages(act, live.map(histCard), "active", [], 3); act.prepend(activeHead()); // three rooms a page
 }
-$("bHistory").addEventListener("click", e => { const b = e.target.closest("[data-hroom]"); if (b) joinBattle(b.dataset.hroom); });
+function activeHead() { const h = document.createElement("div"); h.className = "bacthead"; h.textContent = "In progress"; return h;
+}
+$("bHistory").addEventListener("click", e => { const b = e.target.closest("[data-hroom]"); if (b) showBattleDetail(b.dataset.hroom); });
+// a finished battle, shown inside History (score card + rounds); ‹ goes back to the list
+const battleData = {};
+async function showBattleDetail(code) {
+  const box = $("hDetail"); $("hList").hidden = true; box.hidden = false;
+  box.innerHTML = `<p class="note">Loading…</p>`; // tapping "Battles" again goes back to the list
+  let d = battleData[code];
+  if (!d) {
+    try {
+      const [r, eqs, rs] = await Promise.all([roomRef(code).get(), roomRef(code).collection("eq").get(), roomRef(code).collection("res").get()]);
+      d = { room: r.data(), eq: {}, res: {} }; eqs.forEach(x => (d.eq[x.id] = x.data())); rs.forEach(x => (d.res[x.id] = x.data()));
+      battleData[code] = d;
+    } catch (e) { box.innerHTML = `<p class="note err">Couldn't load this battle.</p>`; return; }
+  }
+  const st = battleState(d.room, d.eq, d.res, me.uid); if (!st) return;
+  box.innerHTML = battleHead(st, d.room, code) + (st.rounds.length ? roundsHtml(st, true) : ""); // already inside a card: rounds without another box
+  const hist = box.querySelector(".bhist"); if (hist) fitPages(hist, [...hist.children], "hrounds:" + code, [], 3);
+}
+$("hDetail").addEventListener("click", e => { if (e.target.closest("[data-hback]")) { $("hDetail").hidden = true; $("hList").hidden = false; loadHistory(); } });
+$("bActive").addEventListener("click", e => { const b = e.target.closest("[data-hroom]"); if (b) joinBattle(b.dataset.hroom); });
 $("bCreate").onclick = createBattle;
 $("bJoin").onclick = () => joinBattle($("bCodeIn").value);
 $("bCodeIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("bJoin").click(); } });
@@ -2078,7 +2477,7 @@ $("bCodeIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preve
 /* ---------- light / dark look ---------- */
 function syncLook() {
   const dark = document.documentElement.getAttribute("data-look") === "dark";
-  $("btnLook").textContent = dark ? "Light" : "Dark";
+  $("btnLook").textContent = dark ? "☀" : "☾";
   $("btnLook").setAttribute("aria-pressed", dark);
   $("btnLook").setAttribute("aria-label", dark ? "切換成淺色模式" : "切換成深色模式");
 }
@@ -2094,7 +2493,9 @@ syncLook();
 buildBoard(); buildKeys();
 function fromHash() {
   const bm = /^#b-([A-Za-z0-9]{6})$/.exec(location.hash || "");
-  if (bm) { pendingJoin = bm[1].toUpperCase(); clearHash(); showPicker(); setPanel("challenge"); $("bCodeIn").value = pendingJoin; if (me) joinBattle(pendingJoin); else bNote("請先登入，登入後會自動加入房間 " + pendingJoin + "。", true); return true; }
+  if (bm) { pendingJoin = bm[1].toUpperCase(); clearHash(); showPicker(); setPanel("challenge"); $("bCodeIn").value = pendingJoin; if (me) joinBattle(pendingJoin); else bNote("Sign in first. You'll join room " + pendingJoin + " right after.", true); return true; }
+  const pm = /^#p-([A-Za-z0-9]{6})$/.exec(location.hash || "");
+  if (pm) { clearHash(); showPicker(); openPuzzleCode(pm[1]); return true; }
   const m = /^#q-([A-Za-z0-9]{9,10})(?:-([0-9a-fA-F]*))?(?:-([0-9a-fA-F]*))?$/.exec(location.hash || "");
   const d = m && decodeCode(m[1]);
   if (!d) return false;
@@ -2102,7 +2503,114 @@ function fromHash() {
   return true;
 }
 window.addEventListener("hashchange", fromHash);
-if (!fromHash()) showPicker();
+if (!fromHash()) { showPicker(); setPanel("rules"); } // opening the site lands on Rules · Basics (a puzzle or battle link goes straight there instead)
+/* ---------- preview inside Claude: sample players, scores and battles so every screen can be looked at ---------- */
+if (PREVIEW) {
+  const NAMES = ["小美", "阿明", "Jason", "Wendy", "老王", "Kiki", "大雄", "Momo", "阿哲", "Lulu", "子晴", "Ryan"];
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const tn = todayNo(), wk = weekKey(Date.now()), mo = monthKey(Date.now());
+  const users = NAMES.map((name, i) => {
+    const tr = {}; RULES.forEach(r => DIFFS.forEach(d => { const pl = Math.floor(rnd() * 40), wo = Math.floor(pl * (0.6 + rnd() * 0.4)); tr[`${r}_${d}`] = [pl, wo, Math.round(pl * (3 + rnd() * 2)), Math.round(pl * (60000 + rnd() * 120000))]; }));
+    const p1 = Math.round(80 + rnd() * 900), dpl = Math.floor(5 + rnd() * 40), dwo = Math.floor(dpl * (0.7 + rnd() * 0.3)), ds = Math.floor(rnd() * 15);
+    return { id: "u" + i, name, tr, p1, p2: Math.round(p1 * (1.1 + rnd() * 0.4)), wk, p2w: Math.round(rnd() * 120), mo, p2m: Math.round(rnd() * 400), ns: Math.floor(rnd() * 20), nb: Math.floor(20 + rnd() * 30),
+      dp: dwo * 3 + Math.floor(rnd() * dwo * 2), dpl, dwo, dtr: Math.round(dpl * (3 + rnd() * 1.5)), lf: Date.now() - i * 1e6, dailyStreak: ds, dailyBest: ds + Math.floor(rnd() * 10), streakDay: rnd() < 0.8 ? tn : tn - 3 };
+  });
+  usersCache.docs = users; usersCache.t = Infinity;
+  const scores = day => users.map((u, i) => { const g = 1 + ((day * 7 + i * 3) % 7), win = g <= 6, ms = 20000 + ((day * 131 + i * 977) % 200000); return { id: u.id, name: u.name, guesses: g, ms, win, key: g * 1e8 + ms }; }).sort((a, b) => a.key - b.key);
+  const snap = rows => ({ docs: rows.map(x => ({ id: x.id, exists: true, data: () => x })), size: rows.length, empty: !rows.length, exists: false, data: () => ({}), forEach(f) { this.docs.forEach(f); } });
+  const stub = (rows = []) => new Proxy(function () {}, { get(t, k) {
+    if (k === "then") return undefined;
+    if (k === "get") return async () => snap(rows);
+    if (["set", "update", "add", "delete"].includes(k)) return async () => ({});
+    if (k === "onSnapshot") return () => () => {};
+    if (k === "orderBy" || k === "limit") return () => stub(rows);
+    return () => stub([]);
+  } });
+  fdb = { collection: name => name === "users" ? stub(users) : name === "daily" ? { doc: d => ({ collection: () => stub(scores(+d)) }) } : stub([]) };
+  fb = { auth: () => ({ signOut: async () => {} }), firestore: { FieldValue: { serverTimestamp: () => 0 } } };
+  me = { uid: "me" }; myName = "健誌"; nameMap = { me: "健誌", op: "小美" }; users.forEach(u => (nameMap[u.id] = u.name)); synced = true;
+  buildBoardSelect();
+  // battle history + a walk-through of every battle screen
+  // sample puzzles you created, and friend puzzles you've opened
+  [["K2M9QX", "2+34=40-4", "locked", "這題你一定猜不到", 1], ["R7TB3N", "6*12=70+2", "free", "暖身題", 3], ["W4HC8P", "3^2+1=5*2", "strict", "次方小心", 6], ["J6DF2A", "7*7+11=60", "free", "生日快樂", 9]]
+    .forEach(([code, eq, rule, msg, d]) => (previewPuz[code] = { eq, rule, name: "健誌", msg, at: Date.now() - d * 86400e3 }));
+  [["123+4=127", "locked", "小美", "猜猜看", ["1+2=3+0=3", "12+34=461"], 0, 0], ["6*12=70+2", "free", "阿明", "快一點", ["6*12=70+2"], 1, 1], ["7*7+11=60", "strict", "Wendy", "很難喔", ["1+2=3+0=3", "2*3=6*1=6", "9-4=5+0=5", "8-4=4+0=4", "2+2=4+0=4", "3+3=6+0=6"], 1, 0], ["3^2+1=5*2", "free", "Kiki", "加油", ["3^2+1=5*2"], 1, 1]]
+    .forEach(([eq, rule, name, msg, rows, fin, w], i) => {
+      const k = encode(eq) + RULE_CH[rule];
+      if (!store.get("p:friend:" + k, null)) store.set("p:friend:" + k, { g: rows, c: Array(COLS).fill(""), t: fin ? Date.now() - (i + 1) * 86400e3 : 0, w, st: Date.now() - (i + 2) * 86400e3, am: 60000 });
+      store.set("fmeta:" + k, { name, msg });
+    });
+  histCache.uid = "me"; histCache.t = Infinity;
+  histCache.rows = [
+    { code: "K7Q2MX", opp: "op", oppName: "小美", at: Date.now() - 3600e3, bestOf: 3, rule: "locked", a: 1, b: 0, over: false },
+    { code: "P3ZR8A", opp: "u1", oppName: "阿明", at: Date.now() - 86400e3, bestOf: 5, rule: "strict", a: 3, b: 1, over: true },
+    { code: "W9TQ2F", opp: "u2", oppName: "Jason", at: Date.now() - 3 * 86400e3, bestOf: 3, rule: "free", a: 1, b: 2, over: true },
+    { code: "M4XK7C", opp: "", oppName: "", at: Date.now() - 5 * 86400e3, bestOf: 3, rule: "free", a: 0, b: 0, over: false },
+    { code: "T8RW3P", opp: "u3", oppName: "Wendy", at: Date.now() - 2 * 3600e3, bestOf: 5, rule: "strict", a: 2, b: 2, over: false },
+    { code: "H2NB6Q", opp: "u5", oppName: "Kiki", at: Date.now() - 5 * 3600e3, bestOf: 7, rule: "free", a: 0, b: 1, over: false },
+  ];
+  for (let i = 0; i < 18; i++) { const w = (i * 5) % 3 !== 0, bo = [3, 5, 7][i % 3], need = bo / 2 + 0.5, lose = i % 4; // older sample battles so the pages show
+    histCache.rows.push({ code: "OLD" + String(i).padStart(3, "0"), opp: "u" + (i % 12), oppName: NAMES[i % 12], at: Date.now() - (6 + i * 2) * 86400e3, bestOf: bo, rule: RULES[i % 3], a: w ? need : Math.min(lose, need - 1), b: w ? Math.min(lose, need - 1) : need, over: true }); }
+  const E = eq => ({ eq }), R = (g, w, ms) => ({ g, w, ms });
+  const demo = {
+    join: { guest: null, eq: {}, res: {} },
+    set: { eq: { "1_me": E("2+34=40-4"), "1_op": E("6*12=70+2") }, res: { "1_me": R(3, true, 52300), "1_op": R(5, true, 81200) } },
+    waitEq: { eq: { "1_me": E("2+34=40-4"), "1_op": E("6*12=70+2"), "2_me": E("7*7+11=60") }, res: { "1_me": R(3, true, 52300), "1_op": R(5, true, 81200) } },
+    solve: { eq: { "1_me": E("2+34=40-4"), "1_op": E("6*12=70+2"), "2_me": E("7*7+11=60"), "2_op": E("3^2+1=5*2") }, res: { "1_me": R(3, true, 52300), "1_op": R(5, true, 81200) } },
+    waitRes: { eq: { "1_me": E("2+34=40-4"), "1_op": E("6*12=70+2"), "2_me": E("7*7+11=60"), "2_op": E("3^2+1=5*2") }, res: { "1_me": R(3, true, 52300), "1_op": R(5, true, 81200), "2_me": R(4, true, 64100) } },
+    over: { eq: { "1_me": E("2+34=40-4"), "1_op": E("6*12=70+2"), "2_me": E("7*7+11=60"), "2_op": E("3^2+1=5*2"), "3_me": E("123+4=127"), "3_op": E("9-4=5+0=5"), "4_me": E("8-4=4+0=4"), "4_op": E("2*3=6*1=6") },
+      res: { "1_me": R(3, true, 52300), "1_op": R(5, true, 81200), "2_me": R(6, false, 120000), "2_op": R(6, false, 98000), "3_me": R(5, true, 90100), "3_op": R(2, true, 30500), "4_me": R(2, true, 41000), "4_op": R(4, true, 70200) } },
+  };
+  const LABEL = { join: "等朋友加入", set: "出題", waitEq: "等對手出題", solve: "猜題", waitRes: "等對手猜完", over: "比賽結束" };
+  window.showDemoBattle = ph => {
+    const d = demo[ph];
+    B.code = "K7Q2MX"; B.room = { host: "me", hostName: "健誌", guest: d.guest === null ? null : "op", guestName: "小美", bestOf: 3, rule: "locked" };
+    B.eq = { ...d.eq }; B.res = { ...d.res }; B.err = ""; B.busy = false;
+    custom = false; isBattle = false; setPanel(null); setView("battle"); paintBattle(); syncModes();
+  };
+  // outside the phone frame: every screen of the site, grouped by its main tab, one click away
+  const gate = on => { $("gate").hidden = !on; };
+  const pick = m => { mode = m; showPicker(); syncModes(); };
+  const playNext = () => { setPanel(null); mode = "free"; diff = "easy"; openPuzzle("free:easy", frontier("free:easy")); };
+  const typeRow = t => { [...t].forEach(press); press("Enter"); };
+  const SCREENS = [
+    ["", [["gate", "登入畫面", () => { const card = $("gateCard"); card.innerHTML = ""; const sb = document.createElement("button"); sb.type = "button"; sb.className = "tb primary big"; sb.textContent = "Sign in with Google"; sb.onclick = () => gate(false); card.append(sb); gate(true); }]]],
+    ["Rules", [["r1", "Basics", () => setPanel("rules")], ["r2", "Modes", () => setPanel("rmodes")], ["r3", "Party", () => setPanel("rfriends")], ["r4", "Stats", () => setPanel("rstats")]]],
+    ["Solve", [["p1", "Free 選題", () => pick("free")], ["p2", "Locked 選題", () => pick("locked")], ["p3", "Strict 選題", () => pick("strict")], ["p4", "Daily 日曆", () => pick("daily")],
+      ["p5", "玩題中", () => { playNext(); typeRow("1+2=3+0=3"); ["4", "5"].forEach(press); }],
+      ["p6", "猜中", () => { playNext(); typeRow("1+2=3+0=3"); typeRow(answer); }],
+      ["p7", "沒猜到", () => { playNext(); for (let i = 0; i < 6; i++) typeRow(answer === "1+2=3+0=3" ? "2+2=4+0=4" : "1+2=3+0=3"); }]]],
+    ["Party", [["f1", "Create", () => { $("makeOut").hidden = true; setPanel("maker"); }],
+      ["f2", "Create 產生後", () => { setPanel("maker"); mk = [..."123+4=127"]; mpos = 8; renderMaker(); $("makeName").value = "健誌"; $("makeMsg").value = "這題你一定猜不到"; $("makeBtn").click(); }],
+      ["f3", "Battle", () => setPanel("challenge")],
+      ["f4", "History · Created", () => { setPanel("history"); showHist("created"); }],
+      ["f6", "History · Battles", () => { setPanel("history"); showHist("battles"); }],
+      ["f7", "Battles · 一場紀錄", () => { setPanel("history"); showHist("battles"); setTimeout(() => { const b = document.querySelector("#bHistory [data-hroom]"); if (b) b.click(); }, 50); }],
+      ["f8", "History · Solving", () => { setPanel("history"); showHist("solving"); }],
+      ...[["f9", "Solving · Playing", "123+4=127", "locked"], ["f10", "Solving · Solved", "6*12=70+2", "free"], ["f11", "Solving · Missed", "7*7+11=60", "strict"]]
+        .map(([k, n, eq, r]) => [k, n, () => { setPanel("history"); showHist("solving"); showSolveDetail(encode(eq) + RULE_CH[r]); }]),
+      ["f5", "朋友的題目", () => { localStorage.removeItem("p:friend:" + encode("123+4=127") + RULE_CH.locked); startFriend("123+4=127", "locked", "健誌", "這題你一定猜不到"); }],
+
+      ...Object.keys(LABEL).map(k => ["b_" + k, "對戰：" + LABEL[k], () => showDemoBattle(k)])]],
+    ["Stats", [["s1", "Mine", () => setPanel("stats")],
+      ...["daily", "pts", "count", "perf"].map((c, i) => ["s" + (i + 2), "Ranks · " + ["Daily", "Points", "Solved", "Skill"][i], () => { setPanel("ranks"); const b = document.querySelector(`#rcats [data-cat="${c}"]`); if (b) b.click(); }])]],
+  ];
+  const ACT = {}; SCREENS.forEach(([, items]) => items.forEach(([k, , f]) => (ACT[k] = f)));
+  const demoBar = document.createElement("div"); demoBar.className = "pvindex";
+  demoBar.innerHTML = SCREENS.map(([g, items]) => `<div class="pvrow">${g ? `<b>${g}</b>` : ""}${items.map(([k, n]) => `<button type="button" class="tb" data-scr="${k}">${n}</button>`).join("")}</div>`).join("");
+  document.body.insertBefore(demoBar, document.querySelector(".wrap"));
+  demoBar.onclick = e => {
+    const b = e.target.closest("[data-scr]"); if (!b) return;
+    gate(false); ACT[b.dataset.scr]();
+    demoBar.querySelectorAll("[data-scr]").forEach(x => x.classList.toggle("on", x === b));
+  };
+  document.querySelector(".wrap").appendChild($("gate")); // keep the sign-in screen inside the phone frame
+  $("bCreate").onclick = () => showDemoBattle("join");
+  $("bJoin").onclick = () => showDemoBattle("set");
+  $("bActive").addEventListener("click", e => { if (e.target.closest("[data-hroom]")) { e.stopPropagation(); showDemoBattle("set"); } }, true);
+  roomRef = code => ({ get: async () => ({ data: () => ({ host: "me", hostName: "健誌", guest: "op", guestName: "小美", bestOf: 3, rule: "locked" }) }), collection: n => ({ get: async () => { const src = demo.over[n]; return { forEach: f => Object.entries(src).forEach(([id, v]) => f({ id, data: () => v })) }; } }) });
+  submitBattleEq = async () => showDemoBattle("waitEq");
+}
 renderGate();
 initLB();
 
